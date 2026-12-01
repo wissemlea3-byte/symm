@@ -1,0 +1,2684 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>أطلس الجيولوجيا 3D — الديناميكية الداخلية للكرة الأرضية</title>
+    <meta
+      name="description"
+      content="كتاب تعليمي تفاعلي ثلاثي الأبعاد يفتح لاستكشاف الزلازل، نشاط الظهرات، زحزحة القارات، الغوص، البراكين وتشكل الجبال عبر مجسمات ثلاثية الأبعاد متحركة."
+    />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&family=Tajawal:wght@400;500;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --font-display: 'Cairo', system-ui, sans-serif;
+        --font-body: 'Tajawal', system-ui, sans-serif;
+        --font-mono: 'IBM Plex Mono', monospace;
+      }
+      html, body {
+        height: 100%;
+        margin: 0;
+        font-family: var(--font-body);
+        background-color: #0c1422;
+        color: #f1f5f9;
+      }
+      h1, h2, h3, h4, .font-display {
+        font-family: var(--font-display);
+        text-wrap: balance;
+      }
+      .font-mono-num {
+        font-family: var(--font-mono);
+        font-variant-numeric: tabular-nums;
+      }
+      .book-stage {
+        perspective: 2400px;
+        perspective-origin: 50% 48%;
+      }
+      .book-assembly {
+        transform-style: preserve-3d;
+        transition: transform 900ms cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      .paper-page {
+        background-color: #faf6ed;
+        background-image:
+          radial-gradient(rgba(120, 96, 64, 0.045) 1px, transparent 0),
+          linear-gradient(180deg, rgba(255, 255, 255, 0.55) 0%, rgba(244, 236, 220, 0.25) 100%);
+        background-size: 22px 22px, 100% 100%;
+      }
+      .gutter-shadow-right {
+        box-shadow: inset 24px 0 32px -18px rgba(38, 28, 16, 0.26);
+      }
+      .gutter-shadow-left {
+        box-shadow: inset -24px 0 32px -18px rgba(38, 28, 16, 0.26);
+      }
+      .flip-sheet {
+        transform-style: preserve-3d;
+        pointer-events: none;
+      }
+      @keyframes pageFlipNextRTL {
+        0% { transform: rotateY(0deg); }
+        100% { transform: rotateY(180deg); }
+      }
+      @keyframes pageFlipPrevRTL {
+        0% { transform: rotateY(0deg); }
+        100% { transform: rotateY(-180deg); }
+      }
+      .animate-flip-next {
+        transform-origin: right center;
+        animation: pageFlipNextRTL 620ms cubic-bezier(0.32, 0.72, 0, 1) forwards;
+      }
+      .animate-flip-prev {
+        transform-origin: left center;
+        animation: pageFlipPrevRTL 620ms cubic-bezier(0.32, 0.72, 0, 1) forwards;
+      }
+      @keyframes seismicWaveExpand {
+        0% { transform: scale(0.25); opacity: 0.95; }
+        100% { transform: scale(1.65); opacity: 0; }
+      }
+      @keyframes arrowPulseRight {
+        0%, 100% { transform: translateX(0px); opacity: 0.72; }
+        50% { transform: translateX(7px); opacity: 1; }
+      }
+      @keyframes arrowPulseLeft {
+        0%, 100% { transform: translateX(0px); opacity: 0.72; }
+        50% { transform: translateX(-7px); opacity: 1; }
+      }
+      @keyframes dashFlow {
+        0% { stroke-dashoffset: 36; }
+        100% { stroke-dashoffset: 0; }
+      }
+      @keyframes magmaRise {
+        0%, 100% { transform: translateY(8px); opacity: 0.6; }
+        50% { transform: translateY(-6px); opacity: 1; }
+      }
+      .anim-wave-1 { transform-box: fill-box; transform-origin: center; animation: seismicWaveExpand 2.2s ease-out infinite; }
+      .anim-wave-2 { transform-box: fill-box; transform-origin: center; animation: seismicWaveExpand 2.2s ease-out 0.75s infinite; }
+      .anim-wave-3 { transform-box: fill-box; transform-origin: center; animation: seismicWaveExpand 2.2s ease-out 1.5s infinite; }
+      .anim-arrow-right { animation: arrowPulseRight 1.9s ease-in-out infinite; }
+      .anim-arrow-left { animation: arrowPulseLeft 1.9s ease-in-out infinite; }
+      .anim-dash-flow { stroke-dasharray: 8 6; animation: dashFlow 1.6s linear infinite; }
+      .anim-magma { animation: magmaRise 2.4s ease-in-out infinite; }
+      input[type='range'].geo-slider {
+        -webkit-appearance: none;
+        appearance: none;
+        height: 6px;
+        border-radius: 999px;
+        background: rgba(148, 163, 184, 0.25);
+        outline: none;
+      }
+      input[type='range'].geo-slider::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        appearance: none;
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        background: #f59e0b;
+        border: 2px solid #fffbeb;
+        cursor: pointer;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+      }
+      .custom-scroll::-webkit-scrollbar { width: 6px; }
+      .custom-scroll::-webkit-scrollbar-thumb { background: rgba(148,163,184,0.3); border-radius: 999px; }
+    </style>
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+          "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+        }
+      }
+    </script>
+  </head>
+  <body class="h-screen w-screen overflow-hidden flex flex-col bg-[#0C1422] text-slate-100 antialiased selection:bg-amber-500/30 selection:text-amber-100">
+    <!-- الشريط العلوي في وضع الكتاب -->
+    <header id="app-header" class="shrink-0 h-16 px-5 sm:px-8 border-b border-slate-800/90 bg-[#0C1422] flex items-center justify-between gap-8 z-20">
+      <button id="btn-home" type="button" class="font-display text-lg font-extrabold tracking-tight text-amber-50 hover:text-amber-200 transition-colors whitespace-nowrap shrink-0 cursor-pointer">
+        أطلس الجيولوجيا 3D
+      </button>
+      <nav id="nav-chapters" class="hidden md:flex items-center gap-7 text-sm font-medium text-slate-400"></nav>
+      <div class="flex items-center shrink-0">
+        <button id="btn-top-action" type="button" class="px-4 py-2 text-xs sm:text-sm font-bold rounded-lg bg-amber-500 text-slate-950 hover:bg-amber-400 transition-colors whitespace-nowrap shrink-0 cursor-pointer">
+          افتح الكتاب
+        </button>
+      </div>
+    </header>
+
+    <!-- المساحة الرئيسية -->
+    <main id="main-stage" class="flex-1 min-h-0 relative overflow-hidden" style="background-image: radial-gradient(ellipse at 50% 35%, rgba(30, 58, 95, 0.45) 0%, rgba(12, 20, 34, 1) 72%);">
+      <div id="book-stage" class="h-full w-full"></div>
+
+      <!-- عارض الظواهر ثلاثية الأبعاد بملء الشاشة -->
+      <div id="viewer-stage" class="hidden relative w-full h-full overflow-hidden bg-slate-950 select-none">
+        <div id="viewer-canvas-wrap" class="absolute inset-0 w-full h-full cursor-grab active:cursor-grabbing"></div>
+        <div id="viewer-labels" class="pointer-events-none absolute inset-0 overflow-hidden z-10"></div>
+
+        <!-- شريط التحكم العلوي العائم -->
+        <div class="pointer-events-none absolute top-4 inset-x-4 sm:inset-x-6 flex items-center justify-between gap-3 z-20">
+          <button id="btn-back-book" type="button" class="pointer-events-auto flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900/90 hover:bg-slate-800 text-amber-100 border border-slate-700/80 backdrop-blur-md text-xs sm:text-sm font-bold shadow-lg transition-colors cursor-pointer">
+            <span>←</span>
+            <span>العودة إلى الكتاب</span>
+          </button>
+
+          <div class="pointer-events-auto hidden md:flex items-center gap-3 px-4 py-2 rounded-xl bg-slate-900/85 border border-slate-700/70 backdrop-blur-md shadow-lg">
+            <span id="viewer-accent-dot" class="w-2.5 h-2.5 rounded-full"></span>
+            <span id="viewer-top-chapter" class="text-xs text-slate-400"></span>
+            <span class="text-slate-600">/</span>
+            <span id="viewer-top-title" class="text-sm font-bold text-slate-100"></span>
+          </div>
+
+          <div class="pointer-events-auto flex items-center gap-2">
+            <button id="btn-toggle-labels" type="button" class="px-3 py-2.5 rounded-xl border backdrop-blur-md text-xs font-semibold shadow-lg transition-colors cursor-pointer bg-amber-500/20 border-amber-400/50 text-amber-100">
+              تسميات 3D
+            </button>
+            <button id="btn-toggle-sound" type="button" class="px-3 py-2.5 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-slate-700/80 text-slate-200 backdrop-blur-md text-xs font-semibold shadow-lg transition-colors cursor-pointer">
+              الصوت: مفعّل
+            </button>
+            <button id="btn-toggle-drawer" type="button" class="px-3 py-2.5 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-slate-700/80 text-slate-200 backdrop-blur-md text-xs font-semibold shadow-lg transition-colors cursor-pointer">
+              إخفاء الشرح
+            </button>
+          </div>
+        </div>
+
+        <!-- لوحة الشرح والاختبار التفاعلي -->
+        <aside id="viewer-drawer" class="absolute top-20 left-4 sm:left-6 bottom-28 w-[calc(100%-2rem)] sm:w-96 z-20 flex flex-col rounded-2xl bg-slate-950/90 border border-slate-800/90 backdrop-blur-xl shadow-2xl overflow-hidden">
+          <div id="viewer-drawer-body" class="flex-1 overflow-y-auto p-5 space-y-5 custom-scroll"></div>
+        </aside>
+
+        <!-- شريط المحاكاة السفلي -->
+        <div id="viewer-dock" class="pointer-events-none absolute bottom-4 inset-x-4 sm:inset-x-6 flex justify-center z-20">
+          <div class="pointer-events-auto w-full max-w-2xl rounded-2xl bg-slate-950/90 border border-slate-800/90 backdrop-blur-xl px-4 py-3 shadow-2xl flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-5">
+            <div class="flex items-center gap-2 shrink-0">
+              <button id="btn-play-pause" type="button" class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold transition-colors cursor-pointer">
+                إيقاف مؤقت
+              </button>
+              <button id="btn-auto-rotate" type="button" class="px-3 py-2 rounded-xl border text-xs font-semibold transition-colors cursor-pointer bg-slate-900 border-slate-700 text-slate-300">
+                دوران تلقائي
+              </button>
+              <button id="btn-reset-cam" type="button" class="px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 text-xs font-semibold transition-colors cursor-pointer">
+                إعادة ضبط
+              </button>
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center justify-between text-xs mb-1.5">
+                <span id="slider-label" class="font-semibold text-slate-200"></span>
+                <span id="slider-value" class="font-mono-num font-bold text-amber-300"></span>
+              </div>
+              <input id="param-slider" type="range" class="geo-slider w-full" />
+              <div class="flex items-center justify-between text-[10px] text-slate-400 mt-1">
+                <span id="slider-low"></span>
+                <span id="slider-high"></span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <script type="module">
+      import * as THREE from 'three';
+      import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+      // محرك المؤثرات الصوتية البرمجي (Web Audio API)
+      class SoundFxEngine {
+        constructor() {
+          this.ctx = null;
+          this.enabled = true;
+        }
+        getContext() {
+          if (!this.enabled || typeof window === 'undefined') return null;
+          if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (!AudioCtx) return null;
+            this.ctx = new AudioCtx();
+          }
+          if (this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+          return this.ctx;
+        }
+        playBookOpen() {
+          const ctx = this.getContext();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+          const bufferSize = Math.floor(ctx.sampleRate * 0.28);
+          const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+          const data = buffer.getChannelData(0);
+          for (let i = 0; i < bufferSize; i++) {
+            data[i] = (Math.random() * 2 - 1) * Math.sin((i / bufferSize) * Math.PI) * 0.28;
+          }
+          const noise = ctx.createBufferSource();
+          noise.buffer = buffer;
+          const filter = ctx.createBiquadFilter();
+          filter.type = 'bandpass';
+          filter.frequency.setValueAtTime(520, now);
+          filter.frequency.exponentialRampToValueAtTime(1150, now + 0.25);
+          filter.Q.value = 1.4;
+          const gain = ctx.createGain();
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.linearRampToValueAtTime(0.22, now + 0.08);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+          noise.connect(filter);
+          filter.connect(gain);
+          gain.connect(ctx.destination);
+          noise.start(now);
+          noise.stop(now + 0.29);
+        }
+        playPageFlip() {
+          const ctx = this.getContext();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+          const bufferSize = Math.floor(ctx.sampleRate * 0.18);
+          const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+          const data = buffer.getChannelData(0);
+          for (let i = 0; i < bufferSize; i++) {
+            data[i] = (Math.random() * 2 - 1) * Math.pow(Math.sin((i / bufferSize) * Math.PI), 1.4) * 0.25;
+          }
+          const src = ctx.createBufferSource();
+          src.buffer = buffer;
+          const filter = ctx.createBiquadFilter();
+          filter.type = 'bandpass';
+          filter.frequency.setValueAtTime(1200, now);
+          filter.frequency.exponentialRampToValueAtTime(2400, now + 0.16);
+          filter.Q.value = 1.8;
+          const gain = ctx.createGain();
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.linearRampToValueAtTime(0.18, now + 0.05);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+          src.connect(filter);
+          filter.connect(gain);
+          gain.connect(ctx.destination);
+          src.start(now);
+          src.stop(now + 0.19);
+        }
+        playLaunch3D() {
+          const ctx = this.getContext();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+          [330, 440, 554.37].forEach((f, idx) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(f, now + idx * 0.045);
+            gain.gain.setValueAtTime(0.001, now + idx * 0.045);
+            gain.gain.linearRampToValueAtTime(0.075, now + idx * 0.045 + 0.03);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.045 + 0.28);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + idx * 0.045);
+            osc.stop(now + idx * 0.045 + 0.3);
+          });
+        }
+        playQuizFeedback(correct) {
+          const ctx = this.getContext();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+          (correct ? [523.25, 659.25, 783.99] : [260, 220]).forEach((freq, idx) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = correct ? 'sine' : 'triangle';
+            osc.frequency.setValueAtTime(freq, now + idx * 0.07);
+            gain.gain.setValueAtTime(0.001, now + idx * 0.07);
+            gain.gain.linearRampToValueAtTime(0.08, now + idx * 0.07 + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.07 + 0.24);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + idx * 0.07);
+            osc.stop(now + idx * 0.07 + 0.26);
+          });
+        }
+      }
+      const soundFx = new SoundFxEngine();
+
+      const CHAPTERS = [
+        { id: 'ch1', number: 1, title: 'الزلازل وأسبابها', firstSpread: 0 },
+        { id: 'ch2', number: 2, title: 'نشاط الظهرات', firstSpread: 2 },
+        { id: 'ch3', number: 3, title: 'الغوص والجبال', firstSpread: 4 },
+      ];
+
+      const PHENOMENA = {
+        'earthquake-waves': {
+          id: 'earthquake-waves',
+          chapterId: 'ch1',
+          chapterNumber: 1,
+          chapterTitle: 'الزلازل وأسبابها',
+          title: 'البؤرة والمركز السطحي والأمواج الزلزالية',
+          subtitle: 'خصائص الزلزال وقياسه بجهاز السيسموغراف',
+          shortSummary: 'شاهد كيف تنطلق الأمواج الزلزالية من البؤرة في الأعماق نحو المركز السطحي، وكيف يسجلها السيسموغراف.',
+          definition: 'الزلزال ظاهرة طبيعية فجائية تتجلى على سطح الأرض في شكل هزات سريعة متكررة متباينة الشدة، تنطلق أمواجها من البؤرة في العمق لتصل أولاً إلى المركز السطحي الأكثر تضرراً.',
+          keyPoints: [
+            'البؤرة: نقطة انطلاق الأمواج الزلزالية في العمق على امتداد شاقولي للمركز السطحي.',
+            'المركز السطحي: المنطقة الأولى التي تصلها الأمواج والأكثر تضرراً.',
+            'المقدار: الطاقة المحررة ويُقاس بجهاز السيسموغراف بسلم ريشتر (0–9)، بينما الشدة تُقاس بسلم ميركالي (0–12).',
+          ],
+          steps: [
+            'تتحرر الطاقة فجأة من نقطة عميقة تُسمى البؤرة.',
+            'تنتشر الأمواج الزلزالية كحلقات دائرية في كل الاتجاهات.',
+            'كلما كان عمق البؤرة أقل، زادت شدة الهزة والخسائر في المركز السطحي.',
+            'يلتقط جهاز السيسموغراف الاهتزازات ويرسمها على شريط مسجل.',
+          ],
+          parameter: { label: 'عمق البؤرة الزلزالية', unit: 'كم', min: 8, max: 60, step: 2, defaultValue: 18, lowHint: 'بؤرة سطحية (خسائر كبيرة)', highHint: 'بؤرة عميقة (خسائر أقل)' },
+          labels: [
+            { id: 'focus', text: 'البؤرة (مصدر الأمواج)', position: [0, -1.65, 0.9], accent: 'crimson' },
+            { id: 'epicenter', text: 'المركز السطحي (الأكثر تضرراً)', position: [0, 1.35, 0.3], accent: 'amber' },
+            { id: 'waves', text: 'أمواج زلزالية منتشرة', position: [-2.1, -0.45, 0.8], accent: 'sky' },
+            { id: 'seismo', text: 'جهاز السيسموغراف', position: [3.2, 1.2, 0.4], accent: 'emerald' },
+          ],
+          quiz: {
+            question: 'ماذا يحدث لحجم الخسائر على سطح الأرض كلما زاد عمق البؤرة؟',
+            options: ['تقل شدة الخسائر على السطح', 'تزداد الخسائر بشكل مضاعف', 'لا يتأثر السطح بعمق البؤرة أبداً'],
+            correctIndex: 0,
+            explanation: 'أحسنت! كلما زاد عمق البؤرة قطعت الأمواج مسافة أطول فتضعف طاقتها قبل الوصول للسطح، وتقل الخسائر.',
+          },
+          accentHex: '#EF4444',
+        },
+        'tsunami-effects': {
+          id: 'tsunami-effects',
+          chapterId: 'ch1',
+          chapterNumber: 1,
+          chapterTitle: 'الزلازل وأسبابها',
+          title: 'آثار الزلازل وأمواج التسونامي',
+          subtitle: 'المظاهر الطبيعية والمادية ومقاومة المباني',
+          shortSummary: 'تعرّف على كيفية تشكل أمواج التسونامي إثر زلزال بحري، والفرق بين المباني المقاومة والهشة.',
+          definition: 'تخلف الزلازل آثاراً طبيعية كالتشققات والانهيارات وأمواج التسونامي، وخسائر مادية وبشرية ترتبط بقرب المنطقة من المركز السطحي وبطبيعة وتصميم المباني.',
+          keyPoints: [
+            'آثار طبيعية: اهتزاز الأرض، تشقق الطرقات، إسالة التربة، وأمواج تسونامي.',
+            'خسائر مادية وبشرية: تضرر الجسور والمباني وإصابة السكان.',
+            'طبيعة المباني: المنشآت المصممة بمعايير مضادة للزلازل تقاوم الهزات بعكس المباني الهشة.',
+          ],
+          steps: [
+            'يرتفع جزء من قاع البحر فجأة بسبب فالق زلزالي بحري.',
+            'يدفع قاع البحر عمود الماء للأعلى فتتشكل موجة تسونامي عالية.',
+            'تتجه الموجة بسرعة نحو الساحل وتغمر المناطق المنخفضة.',
+            'تبقى البناية المقاومة للزلازل متماسكة بينما تميل البناية الهشة.',
+          ],
+          parameter: { label: 'شدة الهزة البحرية', unit: 'ريشتر', min: 4, max: 9, step: 0.5, defaultValue: 7.5, lowHint: 'هزة خفيفة (موجة صغيرة)', highHint: 'هزة عنيفة (تسونامي مرتفع)' },
+          labels: [
+            { id: 'wave', text: 'موجة تسونامي متقدمة', position: [-2.1, 1.45, 0.2], accent: 'sky' },
+            { id: 'crack', text: 'تشقق القشرة والطريق', position: [0.9, 0.65, 1.1], accent: 'crimson' },
+            { id: 'strong', text: 'مبنى مقاوم للزلازل', position: [2.8, 1.8, -0.8], accent: 'emerald' },
+            { id: 'weak', text: 'مبنى هش متضرر', position: [2.1, 1.5, 0.9], accent: 'amber' },
+          ],
+          quiz: {
+            question: 'أي من العوامل التالية يُقلل من الخسائر المادية والبشرية عند حدوث زلزال؟',
+            options: ['تشييد مبانٍ مصممة ومنفذة بمعايير مقاومة للزلازل', 'البناء بالقرب من الفوالق النشطة مباشرة', 'عدم استخدام قواعد خرسانية مرنة'],
+            correctIndex: 0,
+            explanation: 'ممتاز! طبيعة المباني وتصميمها الهندسي السليم عامل أساسي لحماية الأرواح وتقليل الخسائر.',
+          },
+          accentHex: '#0EA5E9',
+        },
+        'fault-rupture': {
+          id: 'fault-rupture',
+          chapterId: 'ch1',
+          chapterNumber: 1,
+          chapterTitle: 'الزلازل وأسبابها',
+          title: 'انكسار الصخور وتشكل الفالق',
+          subtitle: 'الآلية الحقيقية لانطلاق الأمواج الزلزالية',
+          shortSummary: 'راقب كيف تؤدي قوى الانضغاط إلى تكدس الطاقة في الصخور الصلبة ثم انكسارها فجأة على مستوى فالق.',
+          definition: 'الفالق هو شق ينتج عن كسر في الصخور الصلبة نتيجة قوى الانضغاط الباطنية، تصاحبه إزاحة وحركة للطبقات الصخرية، مما يحرر الطاقة المتراكمة في شكل أمواج زلزالية.',
+          keyPoints: [
+            '1- تخضع الصخور الصلبة في العمق لقوى انضغاط دائمة فتتكدس فيها الطاقة.',
+            '2- تنكسر الصخور فجأة على مستوى فالق وتحدث إزاحة (صعود طبقة ونزول أخرى).',
+            '3- تتحرر الطاقة وتنتشر كأمواج زلزالية من البؤرة نحو السطح.',
+          ],
+          steps: [
+            'تضغط القوى الباطنية جانبي الطبقات الصخرية الصلبة باستمرار.',
+            'تتراكم الطاقة داخل الصخور عند خط الضعف حتى تفوق مقاومتها.',
+            'تنكسر الصخور فجأة فترتفع كتلة صخرية وتنخفض الأخرى (إزاحة).',
+            'تنطلق الأمواج الزلزالية من منطقة الكسر لتصل للسطح.',
+          ],
+          parameter: { label: 'مقدار قوى الانضغاط', unit: '%', min: 0, max: 100, step: 5, defaultValue: 75, lowHint: 'قبل الانكسار (تراكم طاقة)', highHint: 'لحظة الانكسار والإزاحة' },
+          labels: [
+            { id: 'force-l', text: 'قوى انضغاط باطنية', position: [-3.4, 0.3, 0.4], accent: 'crimson' },
+            { id: 'fault', text: 'مستوى الفالق (كسر وإزاحة)', position: [0, 0.9, 1.2], accent: 'amber' },
+            { id: 'focus', text: 'البؤرة (انطلاق الطاقة)', position: [0.1, -0.5, 0.6], accent: 'crimson' },
+            { id: 'strata', text: 'طبقات صخرية صلبة', position: [2.4, 0.4, 0.9], accent: 'sky' },
+          ],
+          quiz: {
+            question: 'ما هي الخاصية التي تميز الفالق عن الطية في القشرة الأرضية؟',
+            options: ['يحدث في الصخور الصلبة مع كسر وإزاحة للطبقات', 'يحدث في الصخور المرنة دون أي كسر أو حركة', 'يحدث فقط بسبب الرياح والأمطار السطحية'],
+            correctIndex: 0,
+            explanation: 'صحيح تماماً! الفالق هو كسر في الصخور الصلبة ترافقه إزاحة، وهو أصل الأمواج الزلزالية.',
+          },
+          accentHex: '#F59E0B',
+        },
+        'rock-folds': {
+          id: 'rock-folds',
+          chapterId: 'ch1',
+          chapterNumber: 1,
+          chapterTitle: 'الزلازل وأسبابها',
+          title: 'تشكل الطيات في الصخور المرنة',
+          subtitle: 'المقارنة بين التواء الصخور المرنة وانكسار الصلبة',
+          shortSummary: 'اسحب مؤشر الانضغاط لتلاحظ كيف تلتوي الطبقات الصخرية المرنة وتتقلص مشكّلة طيات دون أن تنكسر.',
+          definition: 'الطيات هي التواءات أو انحناءات في الطبقات الصخرية المرنة نتيجة تعرضها لقوى الانضغاط الباطنية، حيث تتقلص الصخور وترتفع دون حدوث كسر أو إزاحة.',
+          keyPoints: [
+            'تحدث الطيات في الصخور الرسوبية المرنة القابلة للانثناء.',
+            'لا تحدث إزاحة أو كسر بل تتقلص المساحة الأفقية وتنحني الطبقات.',
+            'تساهم الطيات والفوالق معاً في تشكل السلاسل الجبلية كالأطلس والهيمالايا.',
+          ],
+          steps: [
+            'تكون الطبقات الرسوبية المرنة في البداية أفقية ومستوية.',
+            'تُطبق عليها قوى انضغاط أفقية من الجانبين بشكل مستمر.',
+            'بدل أن تنكسر، تنثني الصخور المرنة مكونة طية محدبة وأخرى مقعرة.',
+            'يتقلص عرض المنطقة الصخرية وترتفع التضاريس للأعلى.',
+          ],
+          parameter: { label: 'درجة الانضغاط والالتواء', unit: '%', min: 0, max: 100, step: 5, defaultValue: 70, lowHint: 'طبقات أفقية مستوية', highHint: 'طيات قوية واضحة' },
+          labels: [
+            { id: 'anticline', text: 'طية محدبة (قمة)', position: [0, 1.65, 0.5], accent: 'emerald' },
+            { id: 'syncline', text: 'طية مقعرة (حوض)', position: [-1.8, 0.7, 0.5], accent: 'sky' },
+            { id: 'arrows', text: 'قوى انضغاط جانبية', position: [3.3, 0.2, 0.4], accent: 'crimson' },
+            { id: 'ductile', text: 'صخور مرنة بدون كسر', position: [1.6, -0.6, 1.1], accent: 'amber' },
+          ],
+          quiz: {
+            question: 'لماذا تتشكل الطيات بدل الفوالق عند تعرض بعض الطبقات لقوى الانضغاط؟',
+            options: ['لأن الصخور في تلك المنطقة مرنة تقبل الالتواء والانحناء', 'لأن قوى الانضغاط تكون غائبة تماماً', 'لأن الصخور صلبة جداً وتنكسر فوراً'],
+            correctIndex: 0,
+            explanation: 'إجابة دقيقة! الصخور المرنة تستجيب للانضغاط بالالتواء والتقلص مشكّلة طيات دون كسر.',
+          },
+          accentHex: '#10B981',
+        },
+        'continental-drift': {
+          id: 'continental-drift',
+          chapterId: 'ch2',
+          chapterNumber: 2,
+          chapterTitle: 'نشاط الظهرات',
+          title: 'نظرية زحزحة القارات (فيجنر 1910)',
+          subtitle: 'الشواهد المرفولوجية والجيولوجية والمستحاثاتية',
+          shortSummary: 'حرّك شريط الزمن الجيولوجي لترى كيف تفككت القارة الأم الواحدة وتباعدت إفريقيا وأمريكا الجنوبية مع بقاء الشواهد متطابقة.',
+          definition: 'أوضح العالم ألفريد فيجنر سنة 1910 أن جميع القارات كانت متلاحمة في قارة واحدة كبيرة ثم تفككت وانفصلت وتباعدت، مستدلاً بثلاثة شواهد علمية أساسية.',
+          keyPoints: [
+            'الشاهد المرفولوجي (الجغرافي): تطابق الشكل الهندسي لحواف القارات كقطع اللغز.',
+            'الشاهد الجيولوجي (الصخري): تطابق نوع وعمر الصخور القديمة من قارة لأخرى.',
+            'الشاهد المستحاثاتي: تشابه وتماثل مستحاثات الحقبة الأولى عبر القارات المتباعدة.',
+          ],
+          steps: [
+            'قبل ملايين السنين كانت القارات ملتحمة في كتلة واحدة كبيرة.',
+            'تُظهر الحلقات الملونة تطابق الصخور القديمة والمستحاثات قبل الانفصال.',
+            'بدأت القارات تتفكك وتتباعد ببطء مع توسع المحيط الأطلسي بينها.',
+            'رغم التباعد الكبير اليوم، لا تزال حواف إفريقيا وأمريكا الجنوبية متكاملة هندسياً.',
+          ],
+          parameter: { label: 'الزمن الجيولوجي (منذ الانفصال)', unit: 'مليون سنة', min: 0, max: 200, step: 5, defaultValue: 110, lowHint: 'قارة واحدة متلاحمة', highHint: 'القارات في مواقعها الحالية' },
+          labels: [
+            { id: 'sa', text: 'أمريكا الجنوبية', position: [-2.1, 0.75, 0.5], accent: 'emerald' },
+            { id: 'af', text: 'إفريقيا', position: [1.8, 0.85, 0.2], accent: 'amber' },
+            { id: 'fossil', text: 'شاهد مستحاثاتي وصخري متطابق', position: [-0.2, 0.55, 1.3], accent: 'crimson' },
+            { id: 'ocean', text: 'المحيط المتوسع بين القارتين', position: [0, 0.1, -0.7], accent: 'sky' },
+          ],
+          quiz: {
+            question: 'ما اسم الشاهد الذي يعتمد على تطابق الشكل الهندسي لسواحل إفريقيا وأمريكا الجنوبية؟',
+            options: ['الشاهد المرفولوجي (الجغرافي)', 'الشاهد المستحاثاتي', 'الشاهد البركاني'],
+            correctIndex: 0,
+            explanation: 'ممتاز! تطابق الشكل الهندسي لحواف القارات يُسمى الشاهد المرفولوجي أو الجغرافي.',
+          },
+          accentHex: '#10B981',
+        },
+        'ocean-ridge': {
+          id: 'ocean-ridge',
+          chapterId: 'ch2',
+          chapterNumber: 2,
+          chapterTitle: 'نشاط الظهرات',
+          title: 'نشاط الظهرة المحيطية وتوسع قاع المحيط',
+          subtitle: 'صعود الماغما وتصلب صخور البازلت بأعمار مختلفة',
+          shortSummary: 'شاهد تدفق الحمم البازلتية من ريفت الظهرة وتصلبها السريع لبناء قشرة محيطية جديدة تدفع القارات للتباعد.',
+          definition: 'الظهرة المحيطية بنية جيولوجية في قاع المحيطات عبارة عن سلسلة انكسارات يتألف محورها من خندق (ريفت) يتميز بنشاط بركاني وزلزالي كبيرين يسبب توسع قاع المحيط.',
+          keyPoints: [
+            'تصعد ماغما الرداء الحارة وتتدفق كحمم بازلتية على مستوى ريفت الظهرة.',
+            'تتصلب الحمم بسرعة بسبب البرودة الشديدة لقاع المحيط مشكّلة صخور البازلت.',
+            'تتشكل قشرة محيطية جديدة تدفع الطبقات الأقدم جانبياً فتتباعد القارات.',
+          ],
+          steps: [
+            'تصعد الماغما الساخنة من الرداء نحو خندق الظهرة (الريفت).',
+            'تتدفق الحمم البازلتية وتلامس مياه القاع الباردة فتتصلب بسرعة.',
+            'يتكون بازلت جديد في المحور يدفع الصخور الأقدم يميناً ويساراً.',
+            'يؤدي هذا التجدد المستمر إلى توسع قاع المحيط وزحزحة القارات.',
+          ],
+          parameter: { label: 'سرعة توسع قاع المحيط', unit: 'سم/سنة', min: 2, max: 14, step: 1, defaultValue: 7, lowHint: 'توسع بطيء', highHint: 'تدفق وتوسع نشط' },
+          labels: [
+            { id: 'rift', text: 'خندق الظهرة (الريفت)', position: [0, 0.95, 0.4], accent: 'crimson' },
+            { id: 'magma', text: 'صعود ماغما الرداء', position: [0, -1.2, 0.9], accent: 'amber' },
+            { id: 'young', text: 'بازلت حديث (قريب من المحور)', position: [1.3, 0.55, 0.8], accent: 'sky' },
+            { id: 'old', text: 'قشرة أقدم تتباعد جانبياً', position: [-2.8, 0.55, 0.8], accent: 'emerald' },
+          ],
+          quiz: {
+            question: 'أين توجد أحدث صخور البازلت في قاع المحيط؟',
+            options: ['على جانبي ريفت الظهرة المحيطية مباشرة', 'عند أبعد نقطة بالقرب من القارات', 'فوق قمم الجبال القارية فقط'],
+            correctIndex: 0,
+            explanation: 'رائع! تتشكل القشرة الأحدث عند محور الظهرة (الريفت) وتزداد عمراً كلما ابتعدنا نحو القارات.',
+          },
+          accentHex: '#F97316',
+        },
+        'convection-currents': {
+          id: 'convection-currents',
+          chapterId: 'ch2',
+          chapterNumber: 2,
+          chapterTitle: 'نشاط الظهرات',
+          title: 'تيارات الحمل الحراري وحركة الصفائح',
+          subtitle: 'المحرك الباطني لتمدد وتقارب الصفائح التكتونية',
+          shortSummary: 'تتبع دوران الماغما الحارة الصاعدة والباردة النازلة داخل الرداء، وكيف تحرك الصفائح التكتونية فوقها.',
+          definition: 'يرتبط التسرب الحراري الكبير على مستوى الظهرات بتيارات الحمل الحراري في الرداء الماغماتي الناتجة عن الفوارق الحرارية، وهي المحرك الأساسي لحركة الصفائح وزحزحة القارات.',
+          keyPoints: [
+            'تصعد تيارات الماغما الساخنة عند الظهرة مشكّلة منطقة تمدد وتباعد.',
+            'تبرد الماغما تدريجياً عند ابتعادها وتهبط نحو الأعماق عند الخندق المحيطي.',
+            'تنتقل الصفائح فتتباعد عند الظهرات (تمدد) وتتقارب عند الخنادق (انضغاط).',
+          ],
+          steps: [
+            'تسخن مواد الرداء في الأعماق فتقل كثافتها وتصعد نحو الظهرة.',
+            'تندفع الماغما أفقياً تحت الغلاف الصخري فتسحب الصفائح في اتجاهين متعاكسين.',
+            'عندما تبرد وتثقل تهبط مجدداً في الأعماق ساحبة الصفيحة نحو منطقة الغوص.',
+            'هكذا تستمر دورة الحمل الحراري في تحريك الصفائح التكتونية.',
+          ],
+          parameter: { label: 'شدة الفارق الحراري', unit: '°م', min: 400, max: 1600, step: 100, defaultValue: 1100, lowHint: 'تيارات بطيئة', highHint: 'حمل حراري نشط وسريع' },
+          labels: [
+            { id: 'rise', text: 'صعود ماغما حارة (تمدد)', position: [0, 0.85, 0.7], accent: 'crimson' },
+            { id: 'loop-r', text: 'تيار حمل حراري دوراني', position: [1.9, -0.75, 0.9], accent: 'amber' },
+            { id: 'trench', text: 'منطقة انضغاط وغوص', position: [3.2, 0.75, 0.4], accent: 'sky' },
+            { id: 'litho', text: 'غلاف صخري متحرك', position: [-2.1, 1.15, 0.4], accent: 'emerald' },
+          ],
+          quiz: {
+            question: 'ما هو المحرك الأساسي لصعود الماغما وحركة الصفائح التكتونية؟',
+            options: ['تيارات الحمل الحراري في الرداء الماغماتي', 'حركة المد والجزر في المحيطات', 'الرياح الموسمية في الغلاف الجوي'],
+            correctIndex: 0,
+            explanation: 'أحسنت! الفوارق الحرارية داخل الأرض تولّد تيارات الحمل الحراري التي تحرك الصفائح.',
+          },
+          accentHex: '#F59E0B',
+        },
+        'plate-types': {
+          id: 'plate-types',
+          chapterId: 'ch2',
+          chapterNumber: 2,
+          chapterTitle: 'نشاط الظهرات',
+          title: 'أنواع صفائح القشرة الأرضية',
+          subtitle: 'المحيطية، القارية، والمحيطية-القارية',
+          shortSummary: 'استكشف الأنواع الثلاثة للصفائح التكتونية في نموذج ثلاثي الأبعاد مقارن مع أمثلة حقيقية من الكرة الأرضية.',
+          definition: 'يتجزأ الغلاف الصخري للكرة الأرضية إلى قطع صلبة متحركة تُسمى الصفائح التكتونية، وتُصنف حسب طبيعة القشرة التي تكوّنها إلى ثلاثة أنواع رئيسية.',
+          keyPoints: [
+            '1- صفائح محيطية: تتكون من قاع المحيطات فقط، مثل صفيحة المحيط الهادي وصفيحة نازكا.',
+            '2- صفائح قارية: تتكون من القارات فقط، مثل الصفيحة العربية.',
+            '3- صفائح محيطية-قارية: تجمع بين قاع المحيط والقارة معاً، مثل صفيحة إفريقيا وأمريكا الجنوبية.',
+          ],
+          steps: [
+            'الصفيحة المحيطية رقيقة وعالية الكثافة وتغطيها مياه المحيط بالكامل.',
+            'الصفيحة القارية أكثر سمكاً وأقل كثافة وتتكون من يابسة وجبال.',
+            'الصفيحة المختلطة (محيطية-قارية) تضم جزءاً قارياً وجزءاً محيطياً متصلاً به.',
+            'حرّك المؤشر لتسليط الضوء على كل نوع ومقارنة سمكه وتكوينه.',
+          ],
+          parameter: { label: 'التركيز على نوع الصفيحة', unit: 'نوع', min: 1, max: 3, step: 1, defaultValue: 3, lowHint: '1: محيطية · 2: قارية', highHint: '3: محيطية-قارية' },
+          labels: [
+            { id: 'oceanic', text: '1- صفيحة محيطية (نازكا / الهادي)', position: [-2.8, 1.35, 0.2], accent: 'sky' },
+            { id: 'continental', text: '2- صفيحة قارية (العربية)', position: [0, 1.75, 0.2], accent: 'amber' },
+            { id: 'mixed', text: '3- محيطية-قارية (إفريقيا)', position: [2.8, 1.55, 0.2], accent: 'emerald' },
+          ],
+          quiz: {
+            question: 'إلى أي نوع تنتمي صفيحة إفريقيا وصفيحة أمريكا الجنوبية؟',
+            options: ['صفائح محيطية-قارية (مختلطة)', 'صفائح محيطية فقط', 'صفائح قارية فقط'],
+            correctIndex: 0,
+            explanation: 'ممتاز! صفيحة إفريقيا وأمريكا الجنوبية تتكونان من قاع المحيط والقارات معاً.',
+          },
+          accentHex: '#38BDF8',
+        },
+        'subduction-zone': {
+          id: 'subduction-zone',
+          chapterId: 'ch3',
+          chapterNumber: 3,
+          chapterTitle: 'الغوص والجبال',
+          title: 'ظاهرة الغوص والظواهر المرتبطة بها',
+          subtitle: 'انزلاق القشرة المحيطية وتشكل الخندق والزلازل والبراكين',
+          shortSummary: 'شاهد انزلاق القشرة المحيطية الثقيلة تحت القشرة القارية، مما يولّد خندقاً عميقاً وزلازل عميقة وبراكين انفجارية.',
+          definition: 'ظاهرة الغوص هي انزلاق القشرة المحيطية (ذات الكثافة العالية) تحت القشرة القارية (ذات الكثافة الأقل) بسبب قوى الانضغاط، مما يحافظ على ثبات حجم الكرة الأرضية.',
+          keyPoints: [
+            'يؤمن التوازن بين نشأة القشرة في الظهرة واختفائها في الغوص ثبات حجم الأرض.',
+            'تنتج عن الغوص أربع ظواهر: تشكل خندق محيطي، زلازل متكررة، براكين انفجارية، وتشكل جبال.',
+            'انصهار القشرة الغائصة يولّد ماغما غنية بالغازات تصعد عبر التشققات لتحدث براكين عنيفة.',
+          ],
+          steps: [
+            'تقترب الصفيحة المحيطية الثقيلة من الصفيحة القارية بفعل الانضغاط.',
+            'تنزلق القشرة المحيطية للأسفل مشكّلة خندقاً محيطياً عميقاً.',
+            'يسبب الاحتكاك القوي بؤراً زلزالية متدرجة في العمق على طول منطقة الغوص.',
+            'تنصهر الصخور الغائصة فتصعد ماغما غنية بالغازات وتفجّر براكين على الحافة القارية.',
+          ],
+          parameter: { label: 'سرعة انزلاق الصفيحة الغائصة', unit: 'سم/سنة', min: 2, max: 12, step: 1, defaultValue: 7, lowHint: 'غوص بطيء', highHint: 'غوص ونشاط بركاني مكثف' },
+          labels: [
+            { id: 'trench', text: 'خندق محيطي عميق', position: [-1.0, 0.75, 0.7], accent: 'sky' },
+            { id: 'slab', text: 'قشرة محيطية غائصة (أكثف)', position: [-1.8, -0.7, 0.8], accent: 'amber' },
+            { id: 'quakes', text: 'بؤر زلزالية متكررة', position: [0.3, -0.8, 0.7], accent: 'crimson' },
+            { id: 'volcano', text: 'بركان انفجاري ساحلي', position: [2.3, 2.2, 0.1], accent: 'crimson' },
+          ],
+          quiz: {
+            question: 'لماذا تغوص القشرة المحيطية تحت القشرة القارية ولا يحدث العكس؟',
+            options: ['لأن القشرة المحيطية ذات كثافة أعلى (أثقل) من القشرة القارية', 'لأن القشرة القارية مغطاة بالمياه دائماً', 'لأن القشرة المحيطية أخف وزناً من القشرة القارية'],
+            correctIndex: 0,
+            explanation: 'أحسنت! الكثافة العالية لصخور البازلت المحيطي تجعلها تنزلق تحت القشرة القارية الأقل كثافة.',
+          },
+          accentHex: '#EC4899',
+        },
+        'volcano-comparison': {
+          id: 'volcano-comparison',
+          chapterId: 'ch3',
+          chapterNumber: 3,
+          chapterTitle: 'الغوص والجبال',
+          title: 'البركان الانفجاري مقابل البركان الطفحي',
+          subtitle: 'مكونات البركان ودور الغازات ولزوجة الماغما',
+          shortSummary: 'قارن في الوقت الحقيقي بين الانفجار العنيف للبركان الانفجاري والتدفق السلس لحمم البركان الطفحي، وتعرّف على مكونات البركان.',
+          definition: 'يتكون البركان من جبل مخروطي تعلوه فوهة متصلة بمدخنة وغرفة ماغماتية. وتُعد الغازات المحرك الأساسي للثوران، حيث تحدد لزوجة الماغما ونسبة الغازات نوع البركان.',
+          keyPoints: [
+            'البركان الانفجاري: ماغما لزجة غنية بالغازات، ضغط مرتفع، انفجارات عنيفة، رماد وقنابل بركانية (مثل سانت هيلين).',
+            'البركان الطفحي: ماغما سائلة ضعيفة اللزوجة وقليلة الغازات، تتسرب الغازات بسهولة دون انفجارات (مثل كيلاويا).',
+            'الغازات تقذف المواد وتحافظ على حرارة الحمم لتبقى سائلة بعد خروجها.',
+          ],
+          steps: [
+            'في البركان الانفجاري (يمين): تحتبس الغازات داخل الماغما اللزجة حتى يشتد الضغط.',
+            'ينفجر البركان الانفجاري بقوة قاذفاً سحباً من الرماد وقنابل بركانية متوهجة.',
+            'في البركان الطفحي (يسار): تتسرب الغازات بسهولة من الماغما السائلة.',
+            'تنساب الحمم الحمراء بهدوء على منحدرات البركان الطفحي دون انفجار عنيف.',
+          ],
+          parameter: { label: 'ضغط الغازات ولزوجة الماغما', unit: '%', min: 10, max: 100, step: 5, defaultValue: 80, lowHint: 'ثوران هادئ', highHint: 'ضغط غازي مرتفع وثوران قوي' },
+          labels: [
+            { id: 'exp', text: 'بركان انفجاري (رماد وقنابل)', position: [2.1, 2.35, 0.3], accent: 'crimson' },
+            { id: 'eff', text: 'بركان طفحي (حمم سائلة هادئة)', position: [-2.1, 1.55, 0.3], accent: 'amber' },
+            { id: 'chamber', text: 'غرفة ماغماتية ومدخنة', position: [2.0, -0.75, 1.0], accent: 'crimson' },
+            { id: 'lava', text: 'تدفق حمم ضعيفة اللزوجة', position: [-2.3, 0.4, 1.2], accent: 'sky' },
+          ],
+          quiz: {
+            question: 'ما هو المحرك الأساسي لثوران البركان وقذف الماغما والمواد الصلبة؟',
+            options: ['الغازات وبخار الماء المنحبس تحت الضغط', 'مياه الأمطار السطحية', 'برودة الهواء فوق الفوهة'],
+            correctIndex: 0,
+            explanation: 'إجابة صحيحة! الغازات هي المحرك الأساسي للثوران، وكلما زاد انحباسها في ماغما لزجة كان الانفجار أعنف.',
+          },
+          accentHex: '#EF4444',
+        },
+        'himalayas-collision': {
+          id: 'himalayas-collision',
+          chapterId: 'ch3',
+          chapterNumber: 3,
+          chapterTitle: 'الغوص والجبال',
+          title: 'تشكل جبال الهيمالايا (تصادم قارتين)',
+          subtitle: 'انقضاء المحيط وتصادم الهند مع آسيا',
+          shortSummary: 'حرّك الزمن لتشاهد زحزحة القارة الهندية نحو آسيا، اختفاء المحيط بينهما بالغوص، وارتفاع الصخور المطوية مشكّلة قمم الهيمالايا.',
+          definition: 'نتجت جبال الهيمالايا عن زحزحة القارة الهندية نحو القارة الآسيوية، حيث اختفى المحيط الفاصل بينهما بالغوص ثم تصادمت القارتان فارتفعت الصخور المنطوية والمكسورة مكونة أعلى سلسلة جبلية.',
+          keyPoints: [
+            'المرحلة 1: غوص القشرة المحيطية التي كانت تفصل الهند عن آسيا واختفاء المحيط تدريجياً.',
+            'المرحلة 2: تصادم القارتين وتعرض الصخور لقوى انضغاط هائلة.',
+            'المرحلة 3: تشوهات تكتونية (طيات وفوالق) وارتفاع الصخور مشكّلة جبال الهيمالايا.',
+          ],
+          steps: [
+            'تتحرك القارة الهندية شمالاً نحو القارة الآسيوية عبر ملايين السنين.',
+            'تغوص القشرة المحيطية الفاصلة بينهما حتى ينغلق المحيط تماماً.',
+            'تصطدم القارتان فتتراكم قوى الانضغاط وتنثني الصخور في طيات وفوالق.',
+            'ترتفع القشرة القارية بقوة للأعلى فتظهر قمم الهيمالايا المغطاة بالثلوج.',
+          ],
+          parameter: { label: 'مراحل التصادم القاري', unit: '%', min: 0, max: 100, step: 5, defaultValue: 78, lowHint: 'وجود محيط فاصل وغوص', highHint: 'تصادم كامل وارتفاع الهيمالايا' },
+          labels: [
+            { id: 'india', text: 'القارة الهندية الزاحفة', position: [-2.4, 0.85, 0.5], accent: 'amber' },
+            { id: 'asia', text: 'القارة الآسيوية', position: [2.4, 0.95, 0.5], accent: 'emerald' },
+            { id: 'peaks', text: 'جبال الهيمالايا (صخور منطوية)', position: [0.1, 2.35, 0.2], accent: 'sky' },
+            { id: 'root', text: 'غوص واختفاء المحيط القديم', position: [0, -0.95, 0.9], accent: 'crimson' },
+          ],
+          quiz: {
+            question: 'ما هو السبب المباشر لتشكل سلسلة جبال الهيمالايا؟',
+            options: ['انقضاء المحيط بالغوص ثم تصادم القارة الهندية مع القارة الآسيوية', 'تباعد قارتين عند ظهرة محيطية', 'تعرية الأنهار للسهول المنخفضة'],
+            correctIndex: 0,
+            explanation: 'أحسنت! الهيمالايا هي المثال الأشهر لجبال التصادم الناتجة عن اصطدام الهند بآسيا وارتفاع الصخور المنطوية.',
+          },
+          accentHex: '#60A5FA',
+        },
+        'andes-mountains': {
+          id: 'andes-mountains',
+          chapterId: 'ch3',
+          chapterNumber: 3,
+          chapterTitle: 'الغوص والجبال',
+          title: 'تشكل جبال الأنديز (جبال الغوص البركانية)',
+          subtitle: 'غوص صفيحة نازكا تحت أمريكا الجنوبية',
+          shortSummary: 'تأمل كيف أدى غوص صفيحة نازكا المحيطية تحت صفيحة أمريكا الجنوبية وصعود الماغما إلى تضخم القشرة وتشكّل جبال الأنديز البركانية.',
+          definition: 'تشكلت جبال الأنديز بعد غوص صفيحة نازكا المحيطية تحت صفيحة أمريكا الجنوبية القارية، حيث أدت قوى الانضغاط وصعود الماغما وتصلبها إلى زيادة سمك القشرة وتشكّل سلسلة جبلية بركانية.',
+          keyPoints: [
+            'تغوص صفيحة نازكا المحيطية تحت الحافة الغربية لأمريكا الجنوبية.',
+            'تسبب قوى الانضغاط تشوه الطبقات القارية وزيادة سمك القشرة الأرضية تدريجياً.',
+            'تتصلب الماغما الصاعدة وتندفع البراكين على القمم مشكّلة سلسلة الأنديز البركانية.',
+          ],
+          steps: [
+            'تغوص صفيحة نازكا المحيطية باستمرار تحت صفيحة أمريكا الجنوبية.',
+            'تضغط الصفيحتان معاً فيزداد سمك القشرة القارية وترتفع الحافة.',
+            'تصعد الماغما الناتجة عن الغوص وتتصلب داخل القشرة وعلى سطحها.',
+            'تتشكل سلسلة جبال الأنديز الممتدة والمميزة ببراكينها الانفجارية.',
+          ],
+          parameter: { label: 'تطور سمك القشرة والبركنة', unit: '%', min: 0, max: 100, step: 5, defaultValue: 80, lowHint: 'بداية غوص نازكا', highHint: 'سلسلة الأنديز البركانية المكتملة' },
+          labels: [
+            { id: 'nazca', text: 'صفيحة نازكا المحيطية', position: [-2.6, 0.55, 0.5], accent: 'sky' },
+            { id: 'sam', text: 'صفيحة أمريكا الجنوبية', position: [2.7, 0.9, 0.5], accent: 'emerald' },
+            { id: 'andes', text: 'جبال الأنديز البركانية', position: [0.9, 2.3, 0.1], accent: 'amber' },
+            { id: 'pluton', text: 'صعود وتصلب الماغما', position: [0.9, -0.55, 0.9], accent: 'crimson' },
+          ],
+          quiz: {
+            question: 'ما هي الصفيحة المحيطية التي غاصت تحت أمريكا الجنوبية لتشكّل جبال الأنديز؟',
+            options: ['صفيحة نازكا', 'الصفيحة العربية', 'صفيحة إفريقيا'],
+            correctIndex: 0,
+            explanation: 'ممتاز! غوص صفيحة نازكا المحيطية تحت أمريكا الجنوبية مع صعود الماغما وتصلبها هو ما شكّل جبال الأنديز.',
+          },
+          accentHex: '#F97316',
+        },
+      };
+
+      const BOOK_SPREADS = [
+        {
+          spreadIndex: 0, chapterId: 'ch1', chapterNumber: 1, chapterTitle: 'الفصل الأول: الزلازل وأسبابها',
+          rightPageNumber: 1, leftPageNumber: 2,
+          rightPageHeader: 'الزلزال وخصائصه الأساسية', leftPageHeader: 'آثار الزلازل وأمواج التسونامي',
+          rightIntro: 'يحدث الزلزال فجأة نتيجة تحرر طاقة في أعماق الأرض، وتحدد خصائصه (البؤرة، المركز السطحي، المقدار والشدة) حجم تأثيره.',
+          leftIntro: 'تختلف الخسائر المادية والبشرية والطبيعية للزلازل حسب القرب من المركز السطحي، عمق البؤرة، ومتانة المباني.',
+          rightPhenomenonId: 'earthquake-waves', leftPhenomenonId: 'tsunami-effects',
+          factNote: 'معلومة منهجية: يُعبّر عن شدة الخسائر بسلم ميركالي (0–12)، بينما يُقاس مقدار الطاقة المحررة بسلم ريشتر (0–9) بجهاز السيسموغراف.',
+        },
+        {
+          spreadIndex: 1, chapterId: 'ch1', chapterNumber: 1, chapterTitle: 'الفصل الأول: الزلازل وأسبابها',
+          rightPageNumber: 3, leftPageNumber: 4,
+          rightPageHeader: 'أسباب الزلازل وتشكل الفوالق', leftPageHeader: 'الطيات في الصخور المرنة',
+          rightIntro: 'قوى الانضغاط الباطنية المسلطة على الصخور الصلبة تسبب انكسارها فجأة على مستوى فالق، وهو الأصل المباشر للأمواج الزلزالية.',
+          leftIntro: 'عندما تكون الطبقات الصخرية مرنة، فإنها لا تنكسر بل تلتوي وتنثني مكونة طيات محدبة ومقعرة دون إزاحة.',
+          rightPhenomenonId: 'fault-rupture', leftPhenomenonId: 'rock-folds',
+          factNote: 'علاقة هامة: تتوزع الزلازل في العالم على طول الحزام الجبلي (الأطلس شمال إفريقيا، الألب، الهيمالايا) لارتباطها بنفس قوى الانضغاط.',
+        },
+        {
+          spreadIndex: 2, chapterId: 'ch2', chapterNumber: 2, chapterTitle: 'الفصل الثاني: نشاط الظهرات',
+          rightPageNumber: 5, leftPageNumber: 6,
+          rightPageHeader: 'نظرية زحزحة القارات لفيجنر', leftPageHeader: 'الظهرة المحيطية وتوسع قاع المحيط',
+          rightIntro: 'أثبت العالم فيجنر سنة 1910 أن القارات كانت كتلة واحدة ثم تفككت، بالاعتماد على الشواهد المرفولوجية والجيولوجية والمستحاثاتية.',
+          leftIntro: 'تدفق الحمم البازلتية وتصلبها السريع على مستوى ريفت الظهرة المحيطية يبني قشرة جديدة توسّع المحيط وتُباعد القارات.',
+          rightPhenomenonId: 'continental-drift', leftPhenomenonId: 'ocean-ridge',
+          factNote: 'تذكّر: صخور البازلت القريبة من محور الظهرة (الريفت) هي الأحدث عمراً، وتزداد عمراً كلما اتجهنا نحو القارات.',
+        },
+        {
+          spreadIndex: 3, chapterId: 'ch2', chapterNumber: 2, chapterTitle: 'الفصل الثاني: نشاط الظهرات',
+          rightPageNumber: 7, leftPageNumber: 8,
+          rightPageHeader: 'آلية تنقل الصفائح وتيارات الحمل', leftPageHeader: 'أنواع صفائح القشرة الأرضية',
+          rightIntro: 'الفوارق الحرارية في الرداء الماغماتي تولّد تيارات حمل حراري دورانية تدفع الصفائح للتباعد عند الظهرات والتقارب عند الخنادق.',
+          leftIntro: 'تنقسم القشرة الأرضية إلى صفائح محيطية فقط، وصفائح قارية فقط، وصفائح محيطية-قارية تجمع بينهما.',
+          rightPhenomenonId: 'convection-currents', leftPhenomenonId: 'plate-types',
+          factNote: 'أمثلة للحفظ: صفيحة نازكا (محيطية) · الصفيحة العربية (قارية) · صفيحة إفريقيا وأمريكا الجنوبية (محيطية-قارية).',
+        },
+        {
+          spreadIndex: 4, chapterId: 'ch3', chapterNumber: 3, chapterTitle: 'الفصل الثالث: الغوص والظواهر المرتبطة به',
+          rightPageNumber: 9, leftPageNumber: 10,
+          rightPageHeader: 'ظاهرة الغوص والظواهر المرافقة', leftPageHeader: 'البركان الانفجاري والبركان الطفحي',
+          rightIntro: 'تغوص القشرة المحيطية عالية الكثافة تحت القشرة القارية الأقل كثافة مسببة خندقاً عميقاً وزلازل متكررة وبراكين انفجارية.',
+          leftIntro: 'تُحدد لزوجة الماغما وكمية الغازات المنحبسة فيها طبيعة الثوران البركاني: انفجاري عنيف بالرماد والقنابل أو طفحي سائل هادئ.',
+          rightPhenomenonId: 'subduction-zone', leftPhenomenonId: 'volcano-comparison',
+          factNote: 'توازن الأرض: يُؤمّن التوازن بين نشأة الغلاف الصخري في الظهرات واختفائه في مناطق الغوص ثبات حجم الكرة الأرضية.',
+        },
+        {
+          spreadIndex: 5, chapterId: 'ch3', chapterNumber: 3, chapterTitle: 'الفصل الثالث: الغوص والظواهر المرتبطة به',
+          rightPageNumber: 11, leftPageNumber: 12,
+          rightPageHeader: 'تشكل جبال الهيمالايا بالتصادم', leftPageHeader: 'تشكل جبال الأنديز بالغوص والبركنة',
+          rightIntro: 'زحزحة القارة الهندية نحو آسيا أدت لانقضاء المحيط الفاصل ثم تصادم القارتين وارتفاع الصخور المنطوية مكونة جبال الهيمالايا.',
+          leftIntro: 'غوص صفيحة نازكا تحت أمريكا الجنوبية مع صعود الماغما وتصلبها أدى لزيادة سمك القشرة وتشكل جبال الأنديز البركانية.',
+          rightPhenomenonId: 'himalayas-collision', leftPhenomenonId: 'andes-mountains',
+          factNote: 'خلاصة الفصل: الجبال إما جبال تصادم قاري (مثل الهيمالايا) أو سلاسل جبلية بركانية ناتجة عن الغوص (مثل الأنديز).',
+        },
+      ];
+      function configureColorTexture(canvas, maxAnisotropy, repeatX = 1, repeatY = 1) {
+        const tex = new THREE.CanvasTexture(canvas);
+        tex.colorSpace = THREE.SRGBColorSpace;
+        tex.anisotropy = maxAnisotropy;
+        tex.wrapS = THREE.RepeatWrapping;
+        tex.wrapT = THREE.RepeatWrapping;
+        tex.repeat.set(repeatX, repeatY);
+        tex.needsUpdate = true;
+        return tex;
+      }
+
+      function configureDataTexture(canvas, maxAnisotropy, repeatX = 1, repeatY = 1) {
+        const tex = new THREE.CanvasTexture(canvas);
+        tex.colorSpace = THREE.NoColorSpace;
+        tex.anisotropy = maxAnisotropy;
+        tex.wrapS = THREE.RepeatWrapping;
+        tex.wrapT = THREE.RepeatWrapping;
+        tex.repeat.set(repeatX, repeatY);
+        tex.needsUpdate = true;
+        return tex;
+      }
+
+      function createGeologicalTextures(maxAnisotropy) {
+        // 1. طبقات صخرية رسوبية واقعية + خريطة بروز
+        const strataCanvas = document.createElement('canvas');
+        strataCanvas.width = 512;
+        strataCanvas.height = 512;
+        const sCtx = strataCanvas.getContext('2d');
+
+        const strataBumpCanvas = document.createElement('canvas');
+        strataBumpCanvas.width = 512;
+        strataBumpCanvas.height = 512;
+        const sbCtx = strataBumpCanvas.getContext('2d');
+        sbCtx.fillStyle = '#808080';
+        sbCtx.fillRect(0, 0, 512, 512);
+
+        const bands = [
+          { h: 0.11, c1: '#4D6E37', c2: '#3B5228', bump: '#A8A8A8' },
+          { h: 0.17, c1: '#C5975B', c2: '#9E703A', bump: '#B8B8B8' },
+          { h: 0.16, c1: '#DDD1B8', c2: '#BFA988', bump: '#C6C6C6' },
+          { h: 0.19, c1: '#9C4F35', c2: '#753420', bump: '#969696' },
+          { h: 0.18, c1: '#5E6570', c2: '#424752', bump: '#787878' },
+          { h: 0.19, c1: '#353840', c2: '#22242A', bump: '#646464' },
+        ];
+        let curY = 0;
+        for (const band of bands) {
+          const bh = band.h * 512;
+          const grad = sCtx.createLinearGradient(0, curY, 0, curY + bh);
+          grad.addColorStop(0, band.c1);
+          grad.addColorStop(1, band.c2);
+          sCtx.fillStyle = grad;
+          sCtx.fillRect(0, curY, 512, bh + 2);
+          sbCtx.fillStyle = band.bump;
+          sbCtx.fillRect(0, curY, 512, bh + 2);
+          sCtx.fillStyle = 'rgba(15, 10, 8, 0.42)';
+          sCtx.fillRect(0, curY, 512, 3);
+          sbCtx.fillStyle = '#202020';
+          sbCtx.fillRect(0, curY, 512, 4);
+          for (let i = 0; i < 240; i++) {
+            const gx = (i * 73) % 512;
+            const gy = curY + 4 + ((i * 29) % Math.max(6, Math.floor(bh - 6)));
+            const gw = 12 + (i % 38);
+            const gh = 2 + (i % 4);
+            sCtx.fillStyle = i % 3 === 0 ? 'rgba(255,255,255,0.09)' : 'rgba(10,8,6,0.16)';
+            sCtx.fillRect(gx, gy, gw, gh);
+            sbCtx.fillStyle = i % 2 === 0 ? 'rgba(240,240,240,0.35)' : 'rgba(30,30,30,0.45)';
+            sbCtx.fillRect(gx, gy, gw, gh);
+          }
+          curY += bh;
+        }
+        const strata = configureColorTexture(strataCanvas, maxAnisotropy);
+        const strataBump = configureDataTexture(strataBumpCanvas, maxAnisotropy);
+
+        // 2. ماغما متوهجة
+        const magmaCanvas = document.createElement('canvas');
+        magmaCanvas.width = 512;
+        magmaCanvas.height = 512;
+        const mCtx = magmaCanvas.getContext('2d');
+        const mGrad = mCtx.createLinearGradient(0, 0, 0, 512);
+        mGrad.addColorStop(0, '#9A1F0C');
+        mGrad.addColorStop(0.35, '#EA580C');
+        mGrad.addColorStop(0.75, '#F59E0B');
+        mGrad.addColorStop(1, '#FEF08A');
+        mCtx.fillStyle = mGrad;
+        mCtx.fillRect(0, 0, 512, 512);
+        for (let i = 0; i < 64; i++) {
+          mCtx.beginPath();
+          mCtx.arc((i * 83) % 512, (i * 59) % 512, 12 + (i % 32), 0, Math.PI * 2);
+          mCtx.fillStyle = i % 3 === 0 ? 'rgba(254, 249, 195, 0.34)' : 'rgba(124, 20, 12, 0.28)';
+          mCtx.fill();
+        }
+        const magma = configureColorTexture(magmaCanvas, maxAnisotropy);
+
+        // 3. بازلت بأعمار متناظرة
+        const basaltCanvas = document.createElement('canvas');
+        basaltCanvas.width = 512;
+        basaltCanvas.height = 256;
+        const bCtx = basaltCanvas.getContext('2d');
+        const stripColors = ['#1E242E', '#333D4D', '#52433B', '#873A21', '#F97316', '#873A21', '#52433B', '#333D4D', '#1E242E'];
+        const sw = 512 / stripColors.length;
+        stripColors.forEach((col, i) => {
+          bCtx.fillStyle = col;
+          bCtx.fillRect(i * sw, 0, sw + 1, 256);
+          for (let j = 0; j < 60; j++) {
+            bCtx.fillStyle = j % 2 === 0 ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.18)';
+            bCtx.fillRect(i * sw + ((j * 17) % sw), (j * 23) % 256, 5, 16);
+          }
+        });
+        const basaltAgeBands = configureColorTexture(basaltCanvas, maxAnisotropy);
+
+        // 4. مياه المحيط + خريطة تموج
+        const oceanCanvas = document.createElement('canvas');
+        oceanCanvas.width = 512;
+        oceanCanvas.height = 512;
+        const oCtx = oceanCanvas.getContext('2d');
+        const oGrad = oCtx.createLinearGradient(0, 0, 512, 512);
+        oGrad.addColorStop(0, '#083358');
+        oGrad.addColorStop(0.5, '#0284C7');
+        oGrad.addColorStop(1, '#0369A1');
+        oCtx.fillStyle = oGrad;
+        oCtx.fillRect(0, 0, 512, 512);
+
+        const waterBumpCanvas = document.createElement('canvas');
+        waterBumpCanvas.width = 512;
+        waterBumpCanvas.height = 512;
+        const wbCtx = waterBumpCanvas.getContext('2d');
+        wbCtx.fillStyle = '#808080';
+        wbCtx.fillRect(0, 0, 512, 512);
+
+        for (let row = 8; row < 512; row += 16) {
+          oCtx.strokeStyle = row % 32 === 0 ? 'rgba(224, 242, 254, 0.30)' : 'rgba(56, 189, 248, 0.18)';
+          oCtx.lineWidth = 2.2;
+          wbCtx.strokeStyle = row % 32 === 0 ? '#D8D8D8' : '#505050';
+          wbCtx.lineWidth = 4;
+          oCtx.beginPath();
+          wbCtx.beginPath();
+          for (let x = 0; x <= 512; x += 12) {
+            const y = row + Math.sin(x * 0.045 + row * 0.2) * 5;
+            if (x === 0) { oCtx.moveTo(x, y); wbCtx.moveTo(x, y); }
+            else { oCtx.lineTo(x, y); wbCtx.lineTo(x, y); }
+          }
+          oCtx.stroke();
+          wbCtx.stroke();
+        }
+        const ocean = configureColorTexture(oceanCanvas, maxAnisotropy, 2, 2);
+        const waterBump = configureDataTexture(waterBumpCanvas, maxAnisotropy, 2, 2);
+
+        // 5. تضاريس اليابسة + خريطة بروز الصخور
+        const landCanvas = document.createElement('canvas');
+        landCanvas.width = 512;
+        landCanvas.height = 512;
+        const lCtx = landCanvas.getContext('2d');
+        const lGrad = lCtx.createLinearGradient(0, 0, 512, 512);
+        lGrad.addColorStop(0, '#3D6B36');
+        lGrad.addColorStop(0.5, '#59823E');
+        lGrad.addColorStop(1, '#8C7A4C');
+        lCtx.fillStyle = lGrad;
+        lCtx.fillRect(0, 0, 512, 512);
+
+        const rockBumpCanvas = document.createElement('canvas');
+        rockBumpCanvas.width = 512;
+        rockBumpCanvas.height = 512;
+        const rbCtx = rockBumpCanvas.getContext('2d');
+        rbCtx.fillStyle = '#808080';
+        rbCtx.fillRect(0, 0, 512, 512);
+
+        for (let i = 0; i < 480; i++) {
+          const rx = (i * 67) % 512;
+          const ry = (i * 97) % 512;
+          const rr = 4 + (i % 15);
+          lCtx.fillStyle = i % 2 === 0 ? 'rgba(255,255,255,0.06)' : 'rgba(20,34,15,0.10)';
+          lCtx.beginPath();
+          lCtx.arc(rx, ry, rr, 0, Math.PI * 2);
+          lCtx.fill();
+          rbCtx.fillStyle = i % 2 === 0 ? 'rgba(230,230,230,0.4)' : 'rgba(35,35,35,0.4)';
+          rbCtx.beginPath();
+          rbCtx.arc(rx, ry, rr, 0, Math.PI * 2);
+          rbCtx.fill();
+        }
+        const land = configureColorTexture(landCanvas, maxAnisotropy);
+        const rockBump = configureDataTexture(rockBumpCanvas, maxAnisotropy);
+
+        // 6. قمم جبلية مثلجة
+        const snowCanvas = document.createElement('canvas');
+        snowCanvas.width = 512;
+        snowCanvas.height = 512;
+        const snCtx = snowCanvas.getContext('2d');
+        const snGrad = snCtx.createLinearGradient(0, 0, 0, 512);
+        snGrad.addColorStop(0, '#FFFFFF');
+        snGrad.addColorStop(0.28, '#E2E8F0');
+        snGrad.addColorStop(0.52, '#64748B');
+        snGrad.addColorStop(1, '#334155');
+        snCtx.fillStyle = snGrad;
+        snCtx.fillRect(0, 0, 512, 512);
+        for (let i = 0; i < 140; i++) {
+          snCtx.strokeStyle = i % 2 === 0 ? 'rgba(248, 250, 252, 0.25)' : 'rgba(15, 23, 42, 0.22)';
+          snCtx.lineWidth = 2.5;
+          snCtx.beginPath();
+          const x = (i * 37) % 512;
+          snCtx.moveTo(x, 90 + (i % 70));
+          snCtx.lineTo(x + (i % 2 === 0 ? 28 : -28), 512);
+          snCtx.stroke();
+        }
+        const snowRock = configureColorTexture(snowCanvas, maxAnisotropy);
+
+        // 7. ورق السيسموغراف
+        const seismoCanvas = document.createElement('canvas');
+        seismoCanvas.width = 512;
+        seismoCanvas.height = 256;
+        const spCtx = seismoCanvas.getContext('2d');
+        spCtx.fillStyle = '#FCF9F2';
+        spCtx.fillRect(0, 0, 512, 256);
+        spCtx.strokeStyle = 'rgba(59, 130, 246, 0.22)';
+        spCtx.lineWidth = 1;
+        for (let x = 0; x < 512; x += 24) { spCtx.beginPath(); spCtx.moveTo(x, 0); spCtx.lineTo(x, 256); spCtx.stroke(); }
+        for (let y = 0; y < 256; y += 24) { spCtx.beginPath(); spCtx.moveTo(0, y); spCtx.lineTo(512, y); spCtx.stroke(); }
+        spCtx.strokeStyle = '#DC2626';
+        spCtx.lineWidth = 3.2;
+        spCtx.beginPath();
+        for (let x = 0; x <= 512; x += 4) {
+          const t = x / 512;
+          const env = Math.sin(t * Math.PI);
+          const y = 128 + env * env * 66 * Math.sin(x * 0.45);
+          if (x === 0) spCtx.moveTo(x, y);
+          else spCtx.lineTo(x, y);
+        }
+        spCtx.stroke();
+        const seismoPaper = configureColorTexture(seismoCanvas, maxAnisotropy);
+
+        // 8. ظل تلامسي ناعم
+        const shadowCanvas = document.createElement('canvas');
+        shadowCanvas.width = 256;
+        shadowCanvas.height = 256;
+        const shCtx = shadowCanvas.getContext('2d');
+        const rad = shCtx.createRadialGradient(128, 128, 12, 128, 128, 122);
+        rad.addColorStop(0, 'rgba(2, 6, 23, 0.62)');
+        rad.addColorStop(0.6, 'rgba(2, 6, 23, 0.26)');
+        rad.addColorStop(1, 'rgba(2, 6, 23, 0)');
+        shCtx.fillStyle = rad;
+        shCtx.fillRect(0, 0, 256, 256);
+        const contactShadow = new THREE.CanvasTexture(shadowCanvas);
+        contactShadow.colorSpace = THREE.SRGBColorSpace;
+        contactShadow.needsUpdate = true;
+
+        return {
+          strata, strataBump, magma, basaltAgeBands, ocean, waterBump,
+          land, rockBump, snowRock, seismoPaper, contactShadow,
+          dispose: () => {
+            strata.dispose(); strataBump.dispose(); magma.dispose();
+            basaltAgeBands.dispose(); ocean.dispose(); waterBump.dispose();
+            land.dispose(); rockBump.dispose(); snowRock.dispose();
+            seismoPaper.dispose(); contactShadow.dispose();
+          },
+        };
+      }
+
+      // رسوم توضيحية متحركة عالية التفاصيل داخل صفحات الكتاب
+      const MINI_PINS = {
+        'earthquake-waves': [
+          { text: 'المركز السطحي', xPct: 48, yPct: 22, color: 'amber' },
+          { text: 'البؤرة', xPct: 44, yPct: 72, color: 'rose' },
+          { text: 'السيسموغراف', xPct: 82, yPct: 50, color: 'emerald' },
+        ],
+        'tsunami-effects': [
+          { text: 'موجة تسونامي', xPct: 33, yPct: 32, color: 'sky' },
+          { text: 'فالق بحري', xPct: 25, yPct: 75, color: 'rose' },
+          { text: 'مبنى مقاوم', xPct: 82, yPct: 28, color: 'emerald' },
+        ],
+        'fault-rupture': [
+          { text: 'إزاحة الطبقات', xPct: 68, yPct: 24, color: 'amber' },
+          { text: 'مستوى الفالق', xPct: 50, yPct: 58, color: 'rose' },
+        ],
+        'rock-folds': [
+          { text: 'طية محدبة', xPct: 50, yPct: 26, color: 'emerald' },
+          { text: 'طية مقعرة', xPct: 26, yPct: 54, color: 'sky' },
+          { text: 'صخور مرنة', xPct: 76, yPct: 68, color: 'amber' },
+        ],
+        'continental-drift': [
+          { text: 'أمريكا الجنوبية', xPct: 26, yPct: 44, color: 'emerald' },
+          { text: 'ظهرة المحيط', xPct: 52, yPct: 58, color: 'rose' },
+          { text: 'إفريقيا', xPct: 77, yPct: 34, color: 'amber' },
+        ],
+        'ocean-ridge': [
+          { text: 'ريفت الظهرة', xPct: 50, yPct: 42, color: 'rose' },
+          { text: 'صعود الماغما', xPct: 50, yPct: 76, color: 'amber' },
+          { text: 'توسع القاع', xPct: 22, yPct: 42, color: 'sky' },
+        ],
+        'convection-currents': [
+          { text: 'صعود الماغما', xPct: 50, yPct: 35, color: 'rose' },
+          { text: 'تيار حمل حراري', xPct: 70, yPct: 62, color: 'amber' },
+          { text: 'منطقة انضغاط', xPct: 86, yPct: 32, color: 'sky' },
+        ],
+        'plate-types': [
+          { text: 'محيطية', xPct: 20, yPct: 26, color: 'sky' },
+          { text: 'قارية', xPct: 50, yPct: 20, color: 'amber' },
+          { text: 'محيطية-قارية', xPct: 80, yPct: 26, color: 'emerald' },
+        ],
+        'subduction-zone': [
+          { text: 'خندق محيطي', xPct: 44, yPct: 46, color: 'sky' },
+          { text: 'قشرة غائصة', xPct: 54, yPct: 72, color: 'amber' },
+          { text: 'بركان انفجاري', xPct: 77, yPct: 24, color: 'rose' },
+        ],
+        'volcano-comparison': [
+          { text: 'بركان طفحي', xPct: 26, yPct: 28, color: 'amber' },
+          { text: 'بركان انفجاري', xPct: 74, yPct: 24, color: 'rose' },
+          { text: 'غرفة ماغماتية', xPct: 74, yPct: 76, color: 'rose' },
+        ],
+        'himalayas-collision': [
+          { text: 'جبال الهيمالايا', xPct: 50, yPct: 22, color: 'sky' },
+          { text: 'صفيحة الهند', xPct: 19, yPct: 54, color: 'amber' },
+          { text: 'صفيحة آسيا', xPct: 81, yPct: 54, color: 'emerald' },
+        ],
+        'andes-mountains': [
+          { text: 'صفيحة نازكا', xPct: 23, yPct: 50, color: 'sky' },
+          { text: 'جبال الأنديز', xPct: 56, yPct: 24, color: 'amber' },
+          { text: 'صعود الماغما', xPct: 68, yPct: 62, color: 'rose' },
+        ],
+      };
+
+      function renderMiniDiagramHTML(id) {
+        const pinCls = {
+          amber: 'border-amber-300/80 text-amber-50',
+          sky: 'border-sky-300/80 text-sky-50',
+          rose: 'border-rose-300/80 text-rose-50',
+          emerald: 'border-emerald-300/80 text-emerald-50',
+        };
+        const dotCls = {
+          amber: 'bg-amber-400',
+          sky: 'bg-sky-400',
+          rose: 'bg-rose-400',
+          emerald: 'bg-emerald-400',
+        };
+        let svgScene = '';
+        switch (id) {
+          case 'earthquake-waves':
+            svgScene = `
+              <rect width="320" height="180" fill="#0f172a"/>
+              <rect x="18" y="64" width="205" height="98" rx="6" fill="#5c4033" stroke="#94a3b8" stroke-opacity="0.3"/>
+              <rect x="18" y="64" width="205" height="14" fill="#4d7c3f"/>
+              <rect x="18" y="78" width="205" height="22" fill="#b48448" opacity="0.85"/>
+              <rect x="18" y="100" width="205" height="26" fill="#7c4a32" opacity="0.85"/>
+              <rect x="92" y="42" width="22" height="22" fill="#e2e8f0"/><polygon points="89,42 103,28 117,42" fill="#dc2626"/>
+              <rect x="132" y="46" width="18" height="18" fill="#fef3c7"/><polygon points="129,46 141,34 153,46" fill="#b45309"/>
+              <line x1="120" y1="64" x2="120" y2="128" stroke="#fef08a" stroke-width="1.8" stroke-dasharray="4 3"/>
+              <circle cx="120" cy="128" r="7" fill="#ef4444"/>
+              <circle cx="120" cy="128" r="20" fill="none" stroke="#facc15" stroke-width="2.2" class="anim-wave-1"/>
+              <circle cx="120" cy="128" r="20" fill="none" stroke="#fb923c" stroke-width="1.8" class="anim-wave-2"/>
+              <circle cx="120" cy="128" r="20" fill="none" stroke="#ef4444" stroke-width="1.5" class="anim-wave-3"/>
+              <rect x="236" y="72" width="66" height="62" rx="6" fill="#1e293b" stroke="#475569"/>
+              <rect x="246" y="84" width="46" height="26" rx="3" fill="#fcf9f2"/>
+              <path d="M248,97 L256,97 L260,88 L264,106 L268,89 L272,104 L277,97 L290,97" fill="none" stroke="#dc2626" stroke-width="2" class="anim-dash-flow"/>
+            `;
+            break;
+          case 'tsunami-effects':
+            svgScene = `
+              <rect width="320" height="180" fill="#0c192c"/>
+              <rect x="0" y="122" width="160" height="58" fill="#334155"/>
+              <rect x="155" y="102" width="165" height="78" fill="#7c4a32"/>
+              <rect x="155" y="94" width="165" height="10" fill="#4d7c3f"/>
+              <path d="M0,74 Q55,74 88,44 Q112,24 132,68 L158,94 L0,94 Z" fill="#0284c7" opacity="0.9"/>
+              <g class="anim-arrow-right"><path d="M54,60 L110,60 M98,53 L112,60 L98,67" fill="none" stroke="#38bdf8" stroke-width="3" stroke-linecap="round"/></g>
+              <path d="M72,142 L72,115 M66,123 L72,113 L78,123" fill="none" stroke="#facc15" stroke-width="2.5" class="anim-magma"/>
+              <rect x="244" y="42" width="36" height="52" fill="#e2e8f0" stroke="#10b981" stroke-width="2"/>
+              <rect x="196" y="64" width="26" height="30" fill="#fdba74" transform="rotate(-11 209 94)"/>
+            `;
+            break;
+          case 'fault-rupture':
+            svgScene = `
+              <rect width="320" height="180" fill="#131c2e"/>
+              <polygon points="30,68 166,68 140,148 30,148" fill="#b48448"/>
+              <polygon points="30,88 159,88 152,112 30,112" fill="#7c4a32"/>
+              <polygon points="172,54 290,54 290,134 146,134" fill="#c29b61"/>
+              <polygon points="165,74 290,74 290,98 158,98" fill="#8b4513"/>
+              <line x1="169" y1="44" x2="142" y2="152" stroke="#f97316" stroke-width="3" stroke-dasharray="5 3"/>
+              <circle cx="158" cy="96" r="18" fill="none" stroke="#facc15" stroke-width="2.2" class="anim-wave-1"/>
+              <g class="anim-arrow-right"><path d="M12,96 L48,96 M38,89 L50,96 L38,103" fill="none" stroke="#ef4444" stroke-width="3" stroke-linecap="round"/></g>
+              <g class="anim-arrow-left"><path d="M308,96 L272,96 M282,89 L270,96 L282,103" fill="none" stroke="#ef4444" stroke-width="3" stroke-linecap="round"/></g>
+            `;
+            break;
+          case 'rock-folds':
+            svgScene = `
+              <rect width="320" height="180" fill="#131c2e"/>
+              <path d="M38,76 Q85,112 160,56 Q235,112 282,76 L282,98 Q235,134 160,78 Q85,134 38,98 Z" fill="#4d7c3f"/>
+              <path d="M38,98 Q85,134 160,78 Q235,134 282,98 L282,122 Q235,158 160,102 Q85,158 38,122 Z" fill="#d97706"/>
+              <path d="M38,122 Q85,158 160,102 Q235,158 282,122 L282,146 Q235,180 160,126 Q85,180 38,146 Z" fill="#7c4a32"/>
+              <g class="anim-arrow-right"><path d="M10,108 L46,108 M36,101 L48,108 L36,115" fill="none" stroke="#f59e0b" stroke-width="3" stroke-linecap="round"/></g>
+              <g class="anim-arrow-left"><path d="M310,108 L274,108 M284,101 L272,108 L284,115" fill="none" stroke="#f59e0b" stroke-width="3" stroke-linecap="round"/></g>
+            `;
+            break;
+          case 'continental-drift':
+            svgScene = `
+              <rect width="320" height="180" fill="#082f49"/>
+              <path d="M46,56 L108,52 L118,86 L92,138 L66,134 L58,88 Z" fill="#4d7c3f" stroke="#bbf7d0" stroke-width="1"/>
+              <path d="M196,42 L268,46 L278,96 L246,144 L218,136 L222,92 L192,74 Z" fill="#b48448" stroke="#fde68a" stroke-width="1"/>
+              <line x1="160" y1="22" x2="160" y2="160" stroke="#f97316" stroke-width="2.5" stroke-dasharray="6 4"/>
+              <line x1="94" y1="98" x2="226" y2="98" stroke="#fde047" stroke-width="2.2" class="anim-dash-flow"/>
+              <g class="anim-arrow-left"><path d="M144,70 L114,70 M122,64 L112,70 L122,76" fill="none" stroke="#fef08a" stroke-width="2.8" stroke-linecap="round"/></g>
+              <g class="anim-arrow-right"><path d="M176,70 L206,70 M198,64 L208,70 L198,76" fill="none" stroke="#fef08a" stroke-width="2.8" stroke-linecap="round"/></g>
+            `;
+            break;
+          case 'ocean-ridge':
+            svgScene = `
+              <rect width="320" height="180" fill="#082f49"/>
+              <rect x="0" y="114" width="320" height="66" fill="#9a1f0c"/>
+              <polygon points="132,140 160,68 188,140" fill="#f97316"/>
+              <polygon points="24,116 142,88 142,116 24,126" fill="#334155"/>
+              <polygon points="296,116 178,88 178,116 296,126" fill="#334155"/>
+              <path d="M160,158 L160,82" stroke="#facc15" stroke-width="4" class="anim-dash-flow"/>
+              <g class="anim-arrow-left"><path d="M128,74 L86,74 M96,68 L84,74 L96,80" fill="none" stroke="#f8fafc" stroke-width="3" stroke-linecap="round"/></g>
+              <g class="anim-arrow-right"><path d="M192,74 L234,74 M224,68 L236,74 L224,80" fill="none" stroke="#f8fafc" stroke-width="3" stroke-linecap="round"/></g>
+            `;
+            break;
+          case 'convection-currents':
+            svgScene = `
+              <rect width="320" height="180" fill="#1e1b24"/>
+              <rect x="0" y="70" width="320" height="90" fill="#9a240e"/>
+              <rect x="0" y="156" width="320" height="24" fill="#facc15"/>
+              <rect x="0" y="34" width="320" height="24" fill="#0284c7" opacity="0.65"/>
+              <rect x="18" y="54" width="134" height="16" fill="#475569"/>
+              <rect x="168" y="54" width="134" height="16" fill="#475569"/>
+              <ellipse cx="96" cy="114" rx="52" ry="30" fill="none" stroke="#fef08a" stroke-width="2.8" class="anim-dash-flow"/>
+              <ellipse cx="224" cy="114" rx="52" ry="30" fill="none" stroke="#fef08a" stroke-width="2.8" class="anim-dash-flow"/>
+            `;
+            break;
+          case 'plate-types':
+            svgScene = `
+              <rect width="320" height="180" fill="#0f172a"/>
+              <rect x="16" y="74" width="84" height="36" fill="#0284c7" opacity="0.85"/><rect x="16" y="106" width="84" height="22" fill="#334155"/>
+              <rect x="118" y="64" width="84" height="64" fill="#c29b61"/><polygon points="130,64 156,34 182,64" fill="#7c4a32"/>
+              <rect x="220" y="84" width="42" height="26" fill="#0284c7" opacity="0.85"/><rect x="220" y="108" width="42" height="20" fill="#334155"/>
+              <rect x="262" y="68" width="42" height="60" fill="#4d7c3f"/>
+            `;
+            break;
+          case 'subduction-zone':
+          case 'andes-mountains':
+            svgScene = `
+              <rect width="320" height="180" fill="#111827"/>
+              <rect x="0" y="108" width="320" height="72" fill="#9a240e"/>
+              <rect x="0" y="66" width="150" height="32" fill="#0284c7" opacity="0.78"/>
+              <polygon points="0,96 142,96 220,162 186,172 118,116 0,116" fill="#1e293b"/>
+              <rect x="150" y="72" width="170" height="44" fill="#7c4a32"/>
+              <rect x="150" y="64" width="170" height="10" fill="#4d7c3f"/>
+              <polygon points="212,64 242,24 272,64" fill="#57534e"/>
+              <path d="M40,104 L132,104 L204,160" fill="none" stroke="#38bdf8" stroke-width="2.8" class="anim-dash-flow"/>
+              <path d="M242,146 L242,32" fill="none" stroke="#facc15" stroke-width="2.8" class="anim-dash-flow"/>
+            `;
+            break;
+          case 'volcano-comparison':
+            svgScene = `
+              <rect width="320" height="180" fill="#141923"/>
+              <rect x="0" y="128" width="320" height="52" fill="#475569"/>
+              <polygon points="22,128 84,78 146,128" fill="#3f434a"/>
+              <path d="M84,78 Q104,96 126,124 M84,78 Q62,96 44,124" fill="none" stroke="#f97316" stroke-width="4" class="anim-dash-flow"/>
+              <polygon points="178,128 236,52 294,128" fill="#57534e"/>
+              <ellipse cx="236" cy="148" rx="34" ry="14" fill="#ef4444"/>
+              <path d="M236,144 L236,52" stroke="#ff4500" stroke-width="4" class="anim-dash-flow"/>
+              <circle cx="236" cy="34" r="14" fill="#94a3b8" opacity="0.7" class="anim-magma"/>
+            `;
+            break;
+          case 'himalayas-collision':
+            svgScene = `
+              <rect width="320" height="180" fill="#0f172a"/>
+              <rect x="0" y="120" width="320" height="60" fill="#9a240e"/>
+              <rect x="16" y="88" width="118" height="36" fill="#b48448"/>
+              <rect x="186" y="88" width="118" height="36" fill="#4d7c3f"/>
+              <polygon points="110,98 160,34 210,98" fill="#64748b"/><polygon points="139,60 160,34 181,60" fill="#f8fafc"/>
+              <g class="anim-arrow-right"><path d="M22,106 L68,106 M58,99 L70,106 L58,113" fill="none" stroke="#f59e0b" stroke-width="3" stroke-linecap="round"/></g>
+              <g class="anim-arrow-left"><path d="M298,106 L252,106 M262,99 L250,106 L262,113" fill="none" stroke="#34d399" stroke-width="3" stroke-linecap="round"/></g>
+            `;
+            break;
+        }
+        const pinsHtml = (MINI_PINS[id] || [])
+          .map(
+            (pin) => `
+            <div style="left:${pin.xPct}%;top:${pin.yPct}%" class="pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 px-2 py-0.5 rounded bg-slate-950/90 border text-[10px] sm:text-[11px] font-bold whitespace-nowrap shadow-md flex items-center gap-1 ${pinCls[pin.color]}">
+              <span class="w-1.5 h-1.5 rounded-full shrink-0 ${dotCls[pin.color]}"></span>
+              <span>${pin.text}</span>
+            </div>`
+          )
+          .join('');
+
+        return `
+          <div class="relative w-full h-full overflow-hidden bg-slate-900">
+            <svg viewBox="0 0 320 180" class="w-full h-full block" preserveAspectRatio="xMidYMid slice">${svgScene}</svg>
+            <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-950/45 via-transparent to-transparent"></div>
+            ${pinsHtml}
+          </div>
+        `;
+      }
+
+      // أدوات مساعدة لمجسمات Three.js ثلاثية الأبعاد
+      function addContactShadow(parent, textures, y, scaleX = 9.5, scaleZ = 6.5) {
+        const mesh = new THREE.Mesh(
+          new THREE.PlaneGeometry(scaleX, scaleZ),
+          new THREE.MeshBasicMaterial({ map: textures.contactShadow, transparent: true, opacity: 0.55, depthWrite: false })
+        );
+        mesh.rotation.x = -Math.PI / 2;
+        mesh.position.y = y;
+        parent.add(mesh);
+        return mesh;
+      }
+
+      function createDetailedHouse(wallColor, roofColor, scale = 1) {
+        const house = new THREE.Group();
+        const base = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.08, 0.58), new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.85 }));
+        base.position.y = 0.04; base.castShadow = true; base.receiveShadow = true; house.add(base);
+        const walls = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.46, 0.5), new THREE.MeshStandardMaterial({ color: wallColor, roughness: 0.72 }));
+        walls.position.y = 0.31; walls.castShadow = true; walls.receiveShadow = true; house.add(walls);
+        const roof = new THREE.Mesh(new THREE.ConeGeometry(0.48, 0.34, 4), new THREE.MeshStandardMaterial({ color: roofColor, roughness: 0.52 }));
+        roof.position.y = 0.7; roof.rotation.y = Math.PI / 4; roof.castShadow = true; house.add(roof);
+        const winMat = new THREE.MeshStandardMaterial({ color: 0x1e3a5f, roughness: 0.12, metalness: 0.35 });
+        const winGeo = new THREE.BoxGeometry(0.11, 0.12, 0.02);
+        const w1 = new THREE.Mesh(winGeo, winMat); w1.position.set(-0.14, 0.36, 0.255);
+        const w2 = new THREE.Mesh(winGeo, winMat); w2.position.set(0.14, 0.36, 0.255);
+        const door = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.22, 0.02), new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.65 }));
+        door.position.set(0, 0.19, 0.255);
+        house.add(w1, w2, door);
+        house.scale.setScalar(scale);
+        return house;
+      }
+
+      function createDetailedTree(scale = 1) {
+        const tree = new THREE.Group();
+        const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.06, 0.28, 7), new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.92 }));
+        trunk.position.y = 0.14; trunk.castShadow = true; tree.add(trunk);
+        const f1 = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.38, 7), new THREE.MeshStandardMaterial({ color: 0x2f6f3e, roughness: 0.78 }));
+        f1.position.y = 0.38; f1.castShadow = true; tree.add(f1);
+        const f2 = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.3, 7), new THREE.MeshStandardMaterial({ color: 0x3f8f4e, roughness: 0.75 }));
+        f2.position.y = 0.56; f2.castShadow = true; tree.add(f2);
+        tree.scale.setScalar(scale);
+        return tree;
+      }
+
+      function createForceArrow(color, length = 1.15) {
+        const arrow = new THREE.Group();
+        const mat = new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: 0.32, roughness: 0.32, metalness: 0.2 });
+        const shaftLen = length * 0.68;
+        const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.075, shaftLen, 12), mat);
+        shaft.rotation.z = -Math.PI / 2; shaft.position.x = shaftLen / 2;
+        const head = new THREE.Mesh(new THREE.ConeGeometry(0.18, length * 0.38, 12), mat);
+        head.rotation.z = -Math.PI / 2; head.position.x = shaftLen + (length * 0.38) / 2 - 0.02;
+        arrow.add(shaft, head);
+        return arrow;
+      }
+
+      function disposeGroupResources(group, sharedTextures) {
+        group.traverse((obj) => {
+          if (obj.isMesh) {
+            obj.geometry?.dispose();
+            const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+            mats.forEach((m) => {
+              if (!m) return;
+              if (m.map && (!sharedTextures || !sharedTextures.has(m.map))) m.map.dispose();
+              m.dispose();
+            });
+          }
+        });
+      }
+
+      function applyRealisticBumpMaps(group, textures) {
+        group.traverse((obj) => {
+          if (!obj.isMesh) return;
+          const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+          mats.forEach((mat) => {
+            if (!(mat instanceof THREE.MeshStandardMaterial)) return;
+            if (mat.map === textures.strata && !mat.bumpMap) { mat.bumpMap = textures.strataBump; mat.bumpScale = 0.085; mat.needsUpdate = true; }
+            else if (mat.map === textures.ocean && !mat.bumpMap) { mat.bumpMap = textures.waterBump; mat.bumpScale = 0.05; mat.needsUpdate = true; }
+            else if ((mat.map === textures.land || mat.map === textures.snowRock) && !mat.bumpMap) { mat.bumpMap = textures.rockBump; mat.bumpScale = 0.095; mat.needsUpdate = true; }
+            else if (!mat.map && !mat.bumpMap && mat.roughness >= 0.7) { mat.bumpMap = textures.rockBump; mat.bumpScale = 0.045; mat.needsUpdate = true; }
+          });
+        });
+      }
+
+      // === الفصل الأول: مشاهد الزلازل والفوالق والطيات ===
+      function buildEarthquakeWavesScene(textures, sharedTex) {
+        const group = new THREE.Group();
+        addContactShadow(group, textures, -2.55, 11.5, 7.2);
+
+        const crustBlock = new THREE.Mesh(
+          new THREE.BoxGeometry(6.6, 3.0, 3.8),
+          new THREE.MeshStandardMaterial({ map: textures.strata, roughness: 0.86, metalness: 0.04, transparent: true, opacity: 0.86 })
+        );
+        crustBlock.position.set(-0.5, -0.95, 0); crustBlock.receiveShadow = true; group.add(crustBlock);
+
+        const surfaceTop = new THREE.Mesh(new THREE.BoxGeometry(6.64, 0.14, 3.84), new THREE.MeshStandardMaterial({ map: textures.land, roughness: 0.84 }));
+        surfaceTop.position.set(-0.5, 0.56, 0); surfaceTop.receiveShadow = true; group.add(surfaceTop);
+
+        const road = new THREE.Mesh(new THREE.BoxGeometry(6.66, 0.03, 0.65), new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.9 }));
+        road.position.set(-0.5, 0.645, 0.85); group.add(road);
+
+        const epiRing = new THREE.Mesh(new THREE.RingGeometry(0.18, 0.36, 32), new THREE.MeshBasicMaterial({ color: 0xf59e0b, side: THREE.DoubleSide }));
+        epiRing.rotation.x = -Math.PI / 2; epiRing.position.set(-0.5, 0.665, 0); group.add(epiRing);
+
+        const focusSphere = new THREE.Mesh(new THREE.SphereGeometry(0.22, 20, 20), new THREE.MeshStandardMaterial({ color: 0xff3b30, emissive: 0xff2d20, emissiveIntensity: 1.6, roughness: 0.2 }));
+        focusSphere.position.set(-0.5, -1.2, 0.45); group.add(focusSphere);
+
+        const verticalShaft = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 1.85, 8), new THREE.MeshBasicMaterial({ color: 0xfef08a, transparent: true, opacity: 0.78 }));
+        verticalShaft.position.set(-0.5, -0.3, 0.45); group.add(verticalShaft);
+
+        const waveRings = [];
+        for (let i = 0; i < 4; i++) {
+          const ring = new THREE.Mesh(new THREE.TorusGeometry(0.55, 0.035, 10, 40), new THREE.MeshBasicMaterial({ color: i % 2 === 0 ? 0xfacc15 : 0xf97316, transparent: true, opacity: 0.85 }));
+          ring.position.set(-0.5, -1.2, 1.94); group.add(ring); waveRings.push(ring);
+        }
+
+        const surfRings = [];
+        for (let i = 0; i < 3; i++) {
+          const sRing = new THREE.Mesh(new THREE.RingGeometry(0.32, 0.4, 36), new THREE.MeshBasicMaterial({ color: 0xef4444, side: THREE.DoubleSide, transparent: true, opacity: 0.75 }));
+          sRing.rotation.x = -Math.PI / 2; sRing.position.set(-0.5, 0.67, 0); group.add(sRing); surfRings.push(sRing);
+        }
+
+        const houses = [];
+        [
+          { x: -0.55, z: -0.55, wall: 0xf1f5f9, roof: 0xdc2626, s: 1.05 },
+          { x: 0.35, z: -0.45, wall: 0xfef3c7, roof: 0xb45309, s: 0.92 },
+          { x: -1.6, z: -0.65, wall: 0xe2e8f0, roof: 0x0369a1, s: 0.88 },
+          { x: -2.65, z: -0.3, wall: 0xfde68a, roof: 0x047857, s: 0.85 },
+          { x: 1.45, z: -0.6, wall: 0xe2e8f0, roof: 0x475569, s: 0.9 },
+        ].forEach((h) => {
+          const hm = createDetailedHouse(h.wall, h.roof, h.s);
+          hm.position.set(h.x, 0.63, h.z); group.add(hm);
+          houses.push({ mesh: hm, baseX: h.x, dist: Math.hypot(h.x + 0.5, h.z) });
+        });
+
+        [[-2.9, 0.25], [-1.95, 0.15], [1.8, 0.1], [0.95, -1.25], [-1.1, -1.35]].forEach(([tx, tz], idx) => {
+          const t = createDetailedTree(0.85 + (idx % 3) * 0.12); t.position.set(tx, 0.63, tz); group.add(t);
+        });
+
+        const seismoGroup = new THREE.Group();
+        seismoGroup.position.set(3.9, -0.3, 0);
+        const seismoBase = new THREE.Mesh(new THREE.BoxGeometry(1.75, 0.24, 1.9), new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.38, metalness: 0.72 }));
+        seismoBase.position.y = 0.12; seismoBase.castShadow = true; seismoGroup.add(seismoBase);
+        const drum = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.46, 1.15, 28), new THREE.MeshStandardMaterial({ map: textures.seismoPaper, roughness: 0.55 }));
+        drum.position.set(0.18, 0.78, 0); drum.rotation.x = Math.PI / 2; drum.castShadow = true; seismoGroup.add(drum);
+
+        const brassMat = new THREE.MeshStandardMaterial({ color: 0xd4a548, roughness: 0.22, metalness: 0.88 });
+        const pillar = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.08, 1.25, 12), brassMat);
+        pillar.position.set(-0.62, 0.86, -0.55); seismoGroup.add(pillar);
+
+        const armPivot = new THREE.Group(); armPivot.position.set(-0.62, 1.32, -0.55);
+        const armBeam = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.05, 0.05), brassMat); armBeam.position.set(0.42, 0, 0.55);
+        const heavyMass = new THREE.Mesh(new THREE.SphereGeometry(0.14, 14, 14), brassMat); heavyMass.position.set(0.56, 0, 0.55);
+        const stylus = new THREE.Mesh(new THREE.ConeGeometry(0.035, 0.22, 8), new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.3 }));
+        stylus.rotation.x = Math.PI; stylus.position.set(0.82, -0.1, 0.55);
+        armPivot.add(armBeam, heavyMass, stylus); seismoGroup.add(armPivot); group.add(seismoGroup);
+
+        return {
+          group, cameraPosition: [1.5, 4.1, 8.6], cameraTarget: [0.3, -0.1, 0],
+          update: (elapsed, delta, depthKm) => {
+            const depthNorm = THREE.MathUtils.clamp((depthKm - 8) / 52, 0, 1);
+            const focusY = THREE.MathUtils.lerp(-0.25, -2.05, depthNorm);
+            focusSphere.position.y = focusY;
+            const shaftLen = Math.max(0.2, 0.62 - focusY);
+            verticalShaft.scale.y = shaftLen / 1.85;
+            verticalShaft.position.y = focusY + shaftLen / 2;
+            const surfaceIntensity = 1.0 - depthNorm * 0.72;
+            focusSphere.scale.setScalar(1 + Math.sin(elapsed * 8) * 0.16);
+
+            waveRings.forEach((ring, idx) => {
+              const phase = (elapsed * 0.72 + idx * 0.25) % 1;
+              ring.position.y = focusY;
+              ring.scale.setScalar(0.25 + phase * 4.1);
+              ring.material.opacity = (1 - phase) * 0.9;
+            });
+            surfRings.forEach((sRing, idx) => {
+              const phase = (elapsed * 0.8 + idx * 0.33) % 1;
+              sRing.scale.setScalar(0.35 + phase * (3.6 + surfaceIntensity * 2.2));
+              sRing.material.opacity = (1 - phase) * 0.85 * surfaceIntensity;
+            });
+            houses.forEach((h, i) => {
+              const atten = Math.max(0.18, 1 - h.dist * 0.24) * surfaceIntensity;
+              const freq = 18 + i * 2.3;
+              h.mesh.position.x = h.baseX + Math.sin(elapsed * freq) * 0.08 * atten;
+              h.mesh.rotation.z = Math.sin(elapsed * freq * 0.9) * 0.12 * atten;
+            });
+            drum.rotation.z -= delta * 0.75;
+            armPivot.rotation.y = Math.sin(elapsed * 22) * 0.14 * surfaceIntensity;
+          },
+          dispose: () => disposeGroupResources(group, sharedTex),
+        };
+      }
+
+      function buildTsunamiEffectsScene(textures, sharedTex) {
+        const group = new THREE.Group();
+        addContactShadow(group, textures, -1.65, 11, 6.8);
+
+        const seaFloor = new THREE.Mesh(new THREE.BoxGeometry(4.8, 1.0, 4.4), new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.88 }));
+        seaFloor.position.set(-2.2, -1.0, 0); group.add(seaFloor);
+
+        const faultSlab = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.75, 4.2), new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.82 }));
+        faultSlab.position.set(-3.1, -0.78, 0); group.add(faultSlab);
+
+        const coastBlock = new THREE.Mesh(new THREE.BoxGeometry(4.4, 1.75, 4.4), new THREE.MeshStandardMaterial({ map: textures.strata, roughness: 0.88 }));
+        coastBlock.position.set(2.2, -0.62, 0); coastBlock.receiveShadow = true; group.add(coastBlock);
+
+        const coastTop = new THREE.Mesh(new THREE.BoxGeometry(4.42, 0.14, 4.42), new THREE.MeshStandardMaterial({ map: textures.land, roughness: 0.84 }));
+        coastTop.position.set(2.2, 0.3, 0); coastTop.receiveShadow = true; group.add(coastTop);
+
+        const fissure = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.2, 2.8), new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.95 }));
+        fissure.position.set(0.95, 0.32, 0.5); fissure.rotation.y = 0.22; group.add(fissure);
+
+        const waveGeo = new THREE.PlaneGeometry(5.2, 4.35, 44, 14);
+        waveGeo.rotateX(-Math.PI / 2);
+        const basePos = Float32Array.from(waveGeo.attributes.position.array);
+        const waveMesh = new THREE.Mesh(waveGeo, new THREE.MeshStandardMaterial({ map: textures.ocean, color: 0x0ea5e9, roughness: 0.16, metalness: 0.12, transparent: true, opacity: 0.9 }));
+        waveMesh.position.set(-2.05, 0.12, 0); group.add(waveMesh);
+
+        const foamBar = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.18, 4.2, 12), new THREE.MeshStandardMaterial({ color: 0xf0f9ff, roughness: 0.35 }));
+        foamBar.rotation.x = Math.PI / 2; foamBar.position.set(-2.0, 0.9, 0); group.add(foamBar);
+
+        const strongBldg = new THREE.Group();
+        const sBase = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.16, 1.0), new THREE.MeshStandardMaterial({ color: 0x10b981, roughness: 0.4 })); sBase.position.y = 0.08;
+        const sBody = new THREE.Mesh(new THREE.BoxGeometry(0.92, 1.35, 0.84), new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.45, metalness: 0.15 })); sBody.position.y = 0.82; sBody.castShadow = true;
+        const braceMat = new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.3, metalness: 0.5 });
+        const b1 = new THREE.Mesh(new THREE.BoxGeometry(0.06, 1.32, 0.04), braceMat); b1.position.set(0, 0.82, 0.43); b1.rotation.z = 0.55;
+        const b2 = new THREE.Mesh(new THREE.BoxGeometry(0.06, 1.32, 0.04), braceMat); b2.position.set(0, 0.82, 0.43); b2.rotation.z = -0.55;
+        strongBldg.add(sBase, sBody, b1, b2); strongBldg.position.set(2.95, 0.37, -0.85); group.add(strongBldg);
+
+        const fragileHouse = createDetailedHouse(0xfdba74, 0x9a3412, 1.15); fragileHouse.position.set(2.05, 0.37, 0.9); group.add(fragileHouse);
+        const coastalHouse2 = createDetailedHouse(0xfef08a, 0xdc2626, 0.92); coastalHouse2.position.set(1.45, 0.37, -0.95); group.add(coastalHouse2);
+
+        return {
+          group, cameraPosition: [0.6, 3.8, 8.2], cameraTarget: [0.1, 0.1, 0],
+          update: (elapsed, _delta, magnitude) => {
+            const magNorm = THREE.MathUtils.clamp((magnitude - 4) / 5, 0.12, 1);
+            const cycle = (elapsed * 0.42) % 1;
+            faultSlab.position.y = -0.78 + Math.sin(Math.min(cycle * 3.5, 1) * Math.PI) * 0.42 * magNorm;
+            const crestX = THREE.MathUtils.lerp(-2.3, 0.35, cycle);
+            const crestAmp = (0.35 + 1.25 * magNorm) * Math.sin(cycle * Math.PI);
+            const posAttr = waveGeo.attributes.position;
+            for (let i = 0; i < posAttr.count; i++) {
+              const bx = basePos[i * 3]; const bz = basePos[i * 3 + 2];
+              const d = bx - crestX;
+              posAttr.setY(i, Math.exp(-(d * d) / 0.55) * crestAmp + Math.sin(bx * 2.5 - elapsed * 3.2 + bz * 0.6) * 0.05);
+            }
+            posAttr.needsUpdate = true; waveGeo.computeVertexNormals();
+            foamBar.position.x = -2.05 + crestX; foamBar.position.y = 0.18 + crestAmp; foamBar.scale.setScalar(0.5 + magNorm * 0.75);
+            fissure.scale.x = 0.6 + magNorm * 1.4;
+            strongBldg.rotation.z = Math.sin(elapsed * 14) * 0.025 * magNorm;
+            fragileHouse.rotation.z = -0.18 * magNorm + Math.sin(elapsed * 18) * 0.14 * magNorm;
+            fragileHouse.rotation.x = Math.cos(elapsed * 16) * 0.08 * magNorm;
+            coastalHouse2.rotation.z = Math.sin(elapsed * 16 + 1) * 0.1 * magNorm;
+          },
+          dispose: () => disposeGroupResources(group, sharedTex),
+        };
+      }
+
+      function buildFaultRuptureScene(textures, sharedTex) {
+        const group = new THREE.Group();
+        addContactShadow(group, textures, -1.9, 10.5, 6.2);
+        const extrudeSettings = { depth: 3.0, bevelEnabled: true, bevelThickness: 0.04, bevelSize: 0.04, bevelSegments: 2 };
+        const strataMat = new THREE.MeshStandardMaterial({ map: textures.strata, roughness: 0.84, metalness: 0.05 });
+
+        const leftShape = new THREE.Shape();
+        leftShape.moveTo(-3.2, -1.3); leftShape.lineTo(0.45, -1.3); leftShape.lineTo(-0.45, 1.15); leftShape.lineTo(-3.2, 1.15); leftShape.closePath();
+        const leftGeo = new THREE.ExtrudeGeometry(leftShape, extrudeSettings); leftGeo.translate(0, 0, -1.5);
+        const leftBlock = new THREE.Group();
+        const leftMesh = new THREE.Mesh(leftGeo, strataMat); leftMesh.castShadow = true; leftMesh.receiveShadow = true; leftBlock.add(leftMesh);
+
+        const layerColors = [0x65a30d, 0xd97706, 0x92400e, 0x475569];
+        const layerHeights = [0.22, 0.55, 0.6, 0.72];
+        let ly = 1.05;
+        layerColors.forEach((col, i) => {
+          const h = layerHeights[i];
+          const bar = new THREE.Mesh(new THREE.BoxGeometry(2.55, h, 0.06), new THREE.MeshStandardMaterial({ color: col, roughness: 0.76 }));
+          bar.position.set(-1.9 + i * 0.14, ly - h / 2, 1.54); leftBlock.add(bar); ly -= h + 0.06;
+        });
+        group.add(leftBlock);
+
+        const rightShape = new THREE.Shape();
+        rightShape.moveTo(0.5, -1.3); rightShape.lineTo(3.2, -1.3); rightShape.lineTo(3.2, 1.15); rightShape.lineTo(-0.4, 1.15); rightShape.closePath();
+        const rightGeo = new THREE.ExtrudeGeometry(rightShape, extrudeSettings); rightGeo.translate(0, 0, -1.5);
+        const rightBlock = new THREE.Group();
+        const rightMesh = new THREE.Mesh(rightGeo, strataMat); rightMesh.castShadow = true; rightMesh.receiveShadow = true; rightBlock.add(rightMesh);
+
+        let ry = 1.05;
+        layerColors.forEach((col, i) => {
+          const h = layerHeights[i];
+          const bar = new THREE.Mesh(new THREE.BoxGeometry(2.55, h, 0.06), new THREE.MeshStandardMaterial({ color: col, roughness: 0.76 }));
+          bar.position.set(1.82 + i * 0.14, ry - h / 2, 1.54); rightBlock.add(bar); ry -= h + 0.06;
+        });
+        const topHouse = createDetailedHouse(0xf8fafc, 0xdc2626, 0.85); topHouse.position.set(1.2, 1.18, 0); rightBlock.add(topHouse);
+        group.add(rightBlock);
+
+        const leftHouse = createDetailedHouse(0xfef3c7, 0x0369a1, 0.85); leftHouse.position.set(-1.7, 1.18, 0); leftBlock.add(leftHouse);
+
+        const focusGlow = new THREE.Mesh(new THREE.SphereGeometry(0.24, 18, 18), new THREE.MeshStandardMaterial({ color: 0xff3b30, emissive: 0xff4500, emissiveIntensity: 1.8 }));
+        focusGlow.position.set(0.05, -0.2, 1.58); group.add(focusGlow);
+
+        const shockRings = [];
+        for (let i = 0; i < 3; i++) {
+          const ring = new THREE.Mesh(new THREE.TorusGeometry(0.45, 0.035, 10, 36), new THREE.MeshBasicMaterial({ color: 0xfacc15, transparent: true, opacity: 0.85 }));
+          ring.position.set(0.05, -0.2, 1.62); group.add(ring); shockRings.push(ring);
+        }
+
+        const leftArrow = createForceArrow(0xef4444, 1.25); leftArrow.position.set(-4.65, 0.0, 0.4); group.add(leftArrow);
+        const rightArrow = createForceArrow(0xef4444, 1.25); rightArrow.rotation.y = Math.PI; rightArrow.position.set(4.65, 0.0, 0.4); group.add(rightArrow);
+
+        return {
+          group, cameraPosition: [0.2, 2.7, 8.2], cameraTarget: [0, 0.1, 0],
+          update: (elapsed, _delta, compressionPct) => {
+            const stress = THREE.MathUtils.clamp(compressionPct / 100, 0, 1);
+            const loop = (elapsed * 0.34) % 1;
+            const slipProgress = loop < 0.42 ? 0 : Math.min(1, (loop - 0.42) / 0.18);
+            const effectiveSlip = slipProgress * slipProgress * (3 - 2 * slipProgress) * stress;
+            rightBlock.position.set(-0.34 * effectiveSlip, 0.86 * effectiveSlip, 0);
+            leftBlock.position.set(0.1 * effectiveSlip, -0.18 * effectiveSlip, 0);
+            const push = Math.sin(elapsed * 4) * 0.15 * stress;
+            leftArrow.position.x = -4.65 + push + stress * 0.25;
+            rightArrow.position.x = 4.65 - push - stress * 0.25;
+            const rupturing = loop >= 0.4 && stress > 0.2;
+            focusGlow.scale.setScalar(rupturing ? 1.15 + Math.sin(elapsed * 20) * 0.2 : 0.45 + stress * 0.4);
+            shockRings.forEach((ring, i) => {
+              if (!rupturing) { ring.material.opacity = 0; return; }
+              const phase = ((loop - 0.4) * 1.65 + i * 0.28) % 1;
+              ring.scale.setScalar(0.35 + phase * 3.8);
+              ring.material.opacity = (1 - phase) * 0.9 * stress;
+            });
+          },
+          dispose: () => disposeGroupResources(group, sharedTex),
+        };
+      }
+
+      function buildRockFoldsScene(textures, sharedTex) {
+        const group = new THREE.Group();
+        addContactShadow(group, textures, -1.85, 10.2, 6.0);
+        const layerConfigs = [
+          { color: 0x3b4252, yOffset: -1.15, thickness: 0.44 },
+          { color: 0x7c4a32, yOffset: -0.71, thickness: 0.44 },
+          { color: 0xc29b61, yOffset: -0.27, thickness: 0.44 },
+          { color: 0xd97706, yOffset: 0.17, thickness: 0.44 },
+          { color: 0x4d7c3f, yOffset: 0.61, thickness: 0.34 },
+        ];
+        const layers = [];
+        layerConfigs.forEach((cfg) => {
+          const geo = new THREE.BoxGeometry(6.4, cfg.thickness, 2.8, 48, 2, 6);
+          const base = Float32Array.from(geo.attributes.position.array);
+          const mesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: cfg.color, roughness: 0.78, metalness: 0.04 }));
+          mesh.position.y = cfg.yOffset; mesh.castShadow = true; mesh.receiveShadow = true;
+          group.add(mesh);
+          layers.push({ geo, base });
+        });
+        const leftArrow = createForceArrow(0xdc2626, 1.25); leftArrow.position.set(-4.6, 0, 0.2); group.add(leftArrow);
+        const rightArrow = createForceArrow(0xdc2626, 1.25); rightArrow.rotation.y = Math.PI; rightArrow.position.set(4.6, 0, 0.2); group.add(rightArrow);
+
+        return {
+          group, cameraPosition: [0.3, 2.9, 7.9], cameraTarget: [0, 0.2, 0],
+          update: (elapsed, _delta, foldPct) => {
+            const foldFactor = THREE.MathUtils.clamp(foldPct / 100, 0, 1) * (0.72 + 0.28 * Math.sin(elapsed * 1.45));
+            const shortenScale = 1 - foldFactor * 0.24;
+            const ampY = foldFactor * 0.92;
+            layers.forEach((layer) => {
+              const pos = layer.geo.attributes.position;
+              for (let i = 0; i < pos.count; i++) {
+                const bx = layer.base[i * 3]; const by = layer.base[i * 3 + 1]; const bz = layer.base[i * 3 + 2];
+                pos.setXYZ(i, bx * shortenScale, by + Math.cos((bx / 3.2) * Math.PI * 1.55) * ampY, bz);
+              }
+              pos.needsUpdate = true; layer.geo.computeVertexNormals();
+            });
+            const edgeX = 3.2 * shortenScale + 1.38;
+            leftArrow.position.x = -edgeX; rightArrow.position.x = edgeX;
+          },
+          dispose: () => disposeGroupResources(group, sharedTex),
+        };
+      }
+
+      // === الفصل الثاني: زحزحة القارات والظهرة والتيارات والصفائح ===
+      function buildContinentMesh(points, color, height = 0.28) {
+        const shape = new THREE.Shape();
+        points.forEach(([x, y], idx) => { if (idx === 0) shape.moveTo(x, y); else shape.lineTo(x, y); });
+        shape.closePath();
+        const geo = new THREE.ExtrudeGeometry(shape, { depth: height, bevelEnabled: true, bevelThickness: 0.05, bevelSize: 0.05, bevelSegments: 2 });
+        geo.rotateX(-Math.PI / 2);
+        const mesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color, roughness: 0.72, metalness: 0.06 }));
+        mesh.castShadow = true; mesh.receiveShadow = true;
+        return mesh;
+      }
+
+      function buildContinentalDriftScene(textures, sharedTex) {
+        const group = new THREE.Group();
+        addContactShadow(group, textures, -0.75, 11.2, 8.2);
+        const oceanSlab = new THREE.Mesh(new THREE.CylinderGeometry(4.4, 4.2, 0.55, 48), new THREE.MeshStandardMaterial({ map: textures.ocean, roughness: 0.22, metalness: 0.14 }));
+        oceanSlab.position.y = -0.35; oceanSlab.receiveShadow = true; group.add(oceanSlab);
+
+        const riftLine = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.05, 5.2), new THREE.MeshStandardMaterial({ color: 0xf97316, emissive: 0xea580c, emissiveIntensity: 1.1 }));
+        riftLine.position.set(0, -0.05, 0.1); group.add(riftLine);
+
+        const southAmerica = new THREE.Group();
+        southAmerica.add(buildContinentMesh([[-1.35, 1.15], [-0.25, 1.0], [0.35, 0.3], [-0.08, -0.45], [-0.45, -1.65], [-0.95, -1.5], [-1.2, -0.3], [-1.55, 0.45]], 0x4d7c3f));
+        const saRockBand = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.07, 0.26), new THREE.MeshStandardMaterial({ color: 0xb45309, roughness: 0.65 })); saRockBand.position.set(-0.35, 0.34, 0.25);
+        const saFossil = new THREE.Mesh(new THREE.TorusGeometry(0.15, 0.05, 10, 22), new THREE.MeshStandardMaterial({ color: 0xfacc15, emissive: 0xd97706, emissiveIntensity: 0.45, roughness: 0.3 }));
+        saFossil.rotation.x = Math.PI / 2; saFossil.position.set(-0.28, 0.37, 0.72);
+        southAmerica.add(saRockBand, saFossil); group.add(southAmerica);
+
+        const africa = new THREE.Group();
+        africa.add(buildContinentMesh([[-0.45, 1.55], [1.15, 1.45], [1.7, 0.55], [1.25, -0.55], [0.75, -1.55], [0.15, -1.45], [0.15, -0.35], [0.45, 0.25], [-0.35, 0.45], [-0.75, 0.95]], 0xb48448));
+        const afRockBand = new THREE.Mesh(new THREE.BoxGeometry(0.78, 0.07, 0.26), new THREE.MeshStandardMaterial({ color: 0xb45309, roughness: 0.65 })); afRockBand.position.set(0.55, 0.34, 0.25);
+        const afFossil = new THREE.Mesh(new THREE.TorusGeometry(0.15, 0.05, 10, 22), new THREE.MeshStandardMaterial({ color: 0xfacc15, emissive: 0xd97706, emissiveIntensity: 0.45, roughness: 0.3 }));
+        afFossil.rotation.x = Math.PI / 2; afFossil.position.set(0.45, 0.37, 0.72);
+        africa.add(afRockBand, afFossil); group.add(africa);
+
+        const northAmerica = buildContinentMesh([[-1.5, 0.9], [-0.3, 1.05], [-0.2, 0.15], [-1.1, -0.1], [-1.7, 0.35]], 0x3f704d, 0.24);
+        const eurasia = buildContinentMesh([[-0.2, 0.95], [1.55, 1.05], [1.65, 0.1], [0.2, 0.0]], 0x7c8f4c, 0.24);
+        group.add(northAmerica, eurasia);
+
+        const fossilBridge = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 1, 8), new THREE.MeshBasicMaterial({ color: 0xfef08a, transparent: true, opacity: 0.8 }));
+        fossilBridge.rotation.z = Math.PI / 2; fossilBridge.position.set(0.05, 0.38, 0.72); group.add(fossilBridge);
+
+        return {
+          group, cameraPosition: [0, 5.8, 6.2], cameraTarget: [0, 0, 0.1],
+          update: (elapsed, _delta, maSlider) => {
+            const drift = THREE.MathUtils.clamp(THREE.MathUtils.clamp(maSlider / 200, 0, 1) + Math.sin(elapsed * 0.9) * 0.08, 0, 1);
+            southAmerica.position.set(-0.22 - drift * 1.45, 0, 0.25 + drift * 0.15); southAmerica.rotation.y = drift * 0.14;
+            africa.position.set(0.05 + drift * 1.35, 0, 0.25 - drift * 0.08); africa.rotation.y = -drift * 0.1;
+            northAmerica.position.set(-0.45 - drift * 1.3, 0, -1.65 - drift * 0.45);
+            eurasia.position.set(0.25 + drift * 1.25, 0, -1.7 - drift * 0.4);
+            riftLine.scale.x = 0.25 + drift * 1.8;
+            riftLine.material.emissiveIntensity = 0.25 + drift * 1.3;
+            fossilBridge.scale.y = 0.7 + drift * 2.75; fossilBridge.position.x = -0.04;
+            saFossil.rotation.z = elapsed * 1.2; afFossil.rotation.z = -elapsed * 1.2;
+          },
+          dispose: () => disposeGroupResources(group, sharedTex),
+        };
+      }
+
+      function buildOceanRidgeScene(textures, sharedTex) {
+        const group = new THREE.Group();
+        addContactShadow(group, textures, -2.05, 11, 6.4);
+
+        const mantleBase = new THREE.Mesh(new THREE.BoxGeometry(7.6, 1.5, 3.8), new THREE.MeshStandardMaterial({ map: textures.magma, emissive: 0xd9381e, emissiveIntensity: 0.65, roughness: 0.45 }));
+        mantleBase.position.y = -1.2; group.add(mantleBase);
+
+        const magmaPlume = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.85, 2.3, 18), new THREE.MeshStandardMaterial({ color: 0xff6b00, emissive: 0xff4500, emissiveIntensity: 1.5, roughness: 0.25 }));
+        magmaPlume.position.y = -0.15; group.add(magmaPlume);
+
+        const ageColors = [0xea580c, 0x9a3412, 0x57534e, 0x334155, 0x1e293b];
+        const strips = [];
+        [-1, 1].forEach((side) => {
+          for (let s = 0; s < 5; s++) {
+            const strip = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.72, 3.74), new THREE.MeshStandardMaterial({ color: ageColors[s], roughness: 0.78, metalness: 0.08 }));
+            strip.castShadow = true; strip.receiveShadow = true; group.add(strip);
+            strips.push({ mesh: strip, side, slot: s });
+          }
+        });
+
+        const waterBox = new THREE.Mesh(new THREE.BoxGeometry(7.66, 1.35, 3.84), new THREE.MeshStandardMaterial({ map: textures.ocean, color: 0x0284c7, roughness: 0.14, metalness: 0.1, transparent: true, opacity: 0.42, depthWrite: false }));
+        waterBox.position.y = 1.05; group.add(waterBox);
+
+        const lavaBubbles = [];
+        for (let i = 0; i < 12; i++) {
+          const b = new THREE.Mesh(new THREE.SphereGeometry(0.11, 10, 10), new THREE.MeshStandardMaterial({ color: 0xfef08a, emissive: 0xf97316, emissiveIntensity: 1.6 }));
+          group.add(b); lavaBubbles.push(b);
+        }
+        const rightArrow = createForceArrow(0xfacc15, 1.3); rightArrow.position.set(1.2, 1.15, 0.2); group.add(rightArrow);
+        const leftArrow = createForceArrow(0xfacc15, 1.3); leftArrow.rotation.y = Math.PI; leftArrow.position.set(-1.2, 1.15, 0.2); group.add(leftArrow);
+
+        return {
+          group, cameraPosition: [0.3, 3.2, 8.2], cameraTarget: [0, 0.1, 0],
+          update: (elapsed, _delta, speedCm) => {
+            const rate = speedCm * 0.06;
+            strips.forEach((st) => {
+              const progress = (st.slot / 5 + elapsed * rate * 0.22) % 1;
+              st.mesh.position.set(st.side * (0.42 + progress * 3.2), 0.45 - progress * 0.52, 0);
+              st.mesh.rotation.z = -st.side * 0.14;
+              const mat = st.mesh.material;
+              if (progress < 0.22) { mat.color.setHex(0xea580c); mat.emissive.setHex(0xc2410c); mat.emissiveIntensity = (1 - progress / 0.22) * 0.9; }
+              else if (progress < 0.5) { mat.color.setHex(0x6b4433); mat.emissive.setHex(0x000000); mat.emissiveIntensity = 0; }
+              else { mat.color.setHex(0x2d3748); mat.emissive.setHex(0x000000); mat.emissiveIntensity = 0; }
+            });
+            lavaBubbles.forEach((b, i) => {
+              const ph = (elapsed * (0.45 + rate * 0.35) + i / lavaBubbles.length) % 1;
+              b.position.set(Math.sin(elapsed * 3 + i * 2.1) * 0.22, -0.8 + ph * 2.05, ((i % 5) - 2) * 0.72);
+              b.scale.setScalar((1 - ph * 0.65) * 1.1);
+            });
+            const shift = Math.sin(elapsed * 3) * 0.18;
+            rightArrow.position.x = 1.15 + shift; leftArrow.position.x = -1.15 - shift;
+            magmaPlume.scale.x = 1 + Math.sin(elapsed * 4) * 0.08;
+          },
+          dispose: () => disposeGroupResources(group, sharedTex),
+        };
+      }
+
+      function buildConvectionCurrentsScene(textures, sharedTex) {
+        const group = new THREE.Group();
+        addContactShadow(group, textures, -2.35, 11.2, 6.4);
+
+        const coreHeat = new THREE.Mesh(new THREE.BoxGeometry(7.8, 0.42, 3.2), new THREE.MeshStandardMaterial({ color: 0xfef08a, emissive: 0xfacc15, emissiveIntensity: 1.35, roughness: 0.25 }));
+        coreHeat.position.y = -2.0; group.add(coreHeat);
+
+        const mantleChamber = new THREE.Mesh(new THREE.BoxGeometry(7.8, 2.4, 3.1), new THREE.MeshStandardMaterial({ map: textures.magma, color: 0xea580c, roughness: 0.5, transparent: true, opacity: 0.56 }));
+        mantleChamber.position.y = -0.6; group.add(mantleChamber);
+
+        const leftPlate = new THREE.Mesh(new THREE.BoxGeometry(3.3, 0.36, 3.16), new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.8 }));
+        leftPlate.position.set(-1.85, 0.78, 0); leftPlate.castShadow = true; group.add(leftPlate);
+
+        const rightPlate = new THREE.Mesh(new THREE.BoxGeometry(3.3, 0.36, 3.16), new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.8 }));
+        rightPlate.position.set(1.85, 0.78, 0); rightPlate.castShadow = true; group.add(rightPlate);
+
+        const divingTip = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.32, 3.14), new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.84 }));
+        divingTip.position.set(3.65, 0.25, 0); divingTip.rotation.z = -0.78; group.add(divingTip);
+
+        const oceanTop = new THREE.Mesh(new THREE.BoxGeometry(7.82, 0.28, 3.16), new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.16, transparent: true, opacity: 0.62 }));
+        oceanTop.position.y = 1.08; group.add(oceanTop);
+
+        const loopGuideMat = new THREE.MeshBasicMaterial({ color: 0xfde047, transparent: true, opacity: 0.28 });
+        const leftLoopGuide = new THREE.Mesh(new THREE.TorusGeometry(1.05, 0.04, 10, 40), loopGuideMat);
+        leftLoopGuide.scale.set(1.45, 0.88, 1); leftLoopGuide.position.set(-1.85, -0.62, 0.55); group.add(leftLoopGuide);
+        const rightLoopGuide = new THREE.Mesh(new THREE.TorusGeometry(1.05, 0.04, 10, 40), loopGuideMat);
+        rightLoopGuide.scale.set(1.45, 0.88, 1); rightLoopGuide.position.set(1.85, -0.62, 0.55); group.add(rightLoopGuide);
+
+        const orbs = [];
+        const orbGeo = new THREE.SphereGeometry(0.15, 12, 12);
+        [-1, 1].forEach((side) => {
+          for (let i = 0; i < 14; i++) {
+            const orb = new THREE.Mesh(orbGeo, new THREE.MeshStandardMaterial({ color: 0xfef08a, emissive: 0xf97316, emissiveIntensity: 1.2, roughness: 0.2 }));
+            group.add(orb); orbs.push({ mesh: orb, side, phaseOffset: (i / 14) * Math.PI * 2 });
+          }
+        });
+        const hotColor = new THREE.Color(0xfef08a);
+        const coolColor = new THREE.Color(0x991b1b);
+
+        return {
+          group, cameraPosition: [0, 2.2, 8.6], cameraTarget: [0, -0.2, 0],
+          update: (elapsed, _delta, tempC) => {
+            const speed = 0.55 + ((tempC - 400) / 1200) * 1.45;
+            orbs.forEach((o) => {
+              const theta = o.side === 1 ? -elapsed * speed + o.phaseOffset : elapsed * speed + o.phaseOffset;
+              const x = o.side * 1.85 + Math.cos(theta) * 1.52;
+              const y = -0.62 + Math.sin(theta) * 0.92;
+              o.mesh.position.set(x, y, 0.55 + Math.sin(theta * 2) * 0.25);
+              const heatFactor = THREE.MathUtils.clamp(1 - Math.abs(x) / 3.4, 0, 1) * 0.65 + THREE.MathUtils.clamp((-y + 0.5) / 2.0, 0, 1) * 0.35;
+              o.mesh.material.color.copy(coolColor).lerp(hotColor, heatFactor);
+              o.mesh.material.emissive.copy(o.mesh.material.color);
+              o.mesh.material.emissiveIntensity = 0.4 + heatFactor * 1.3;
+            });
+            const slide = (elapsed * speed * 0.12) % 0.36;
+            leftPlate.position.x = -1.75 - slide; rightPlate.position.x = 1.75 + slide;
+          },
+          dispose: () => disposeGroupResources(group, sharedTex),
+        };
+      }
+
+      function buildPlateTypesScene(textures, sharedTex) {
+        const group = new THREE.Group();
+        addContactShadow(group, textures, -1.55, 11.4, 5.8);
+        const plateGroups = [];
+
+        const oceanic = new THREE.Group(); oceanic.position.set(-3.0, 0, 0);
+        const ocMantle = new THREE.Mesh(new THREE.BoxGeometry(2.3, 0.62, 2.5), new THREE.MeshStandardMaterial({ map: textures.magma, roughness: 0.55 })); ocMantle.position.y = -0.65;
+        const ocCrust = new THREE.Mesh(new THREE.BoxGeometry(2.3, 0.34, 2.5), new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.82 })); ocCrust.position.y = -0.17; ocCrust.castShadow = true;
+        const ridgeBump = new THREE.Mesh(new THREE.ConeGeometry(0.42, 0.28, 5), new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.85 })); ridgeBump.position.set(0, 0.12, 0);
+        const ocWater = new THREE.Mesh(new THREE.BoxGeometry(2.32, 0.68, 2.52), new THREE.MeshStandardMaterial({ map: textures.ocean, color: 0x0284c7, roughness: 0.15, transparent: true, opacity: 0.72 })); ocWater.position.y = 0.34;
+        oceanic.add(ocMantle, ocCrust, ridgeBump, ocWater); group.add(oceanic); plateGroups.push(oceanic);
+
+        const continental = new THREE.Group(); continental.position.set(0, 0, 0);
+        const ctMantle = new THREE.Mesh(new THREE.BoxGeometry(2.3, 0.62, 2.5), new THREE.MeshStandardMaterial({ map: textures.magma, roughness: 0.55 })); ctMantle.position.y = -0.65;
+        const ctCrust = new THREE.Mesh(new THREE.BoxGeometry(2.3, 0.92, 2.5), new THREE.MeshStandardMaterial({ map: textures.strata, roughness: 0.85 })); ctCrust.position.y = 0.12; ctCrust.castShadow = true;
+        const ctSurface = new THREE.Mesh(new THREE.BoxGeometry(2.32, 0.12, 2.52), new THREE.MeshStandardMaterial({ color: 0xc29b61, roughness: 0.86 })); ctSurface.position.y = 0.62;
+        continental.add(ctMantle, ctCrust, ctSurface);
+        [[-0.5, 0.96, -0.35, 0.55, 0.65], [0.35, 1.05, 0.25, 0.65, 0.82], [-0.1, 0.88, 0.55, 0.45, 0.48]].forEach(([mx, my, mz, r, h]) => {
+          const pk = new THREE.Mesh(new THREE.ConeGeometry(r, h, 6), new THREE.MeshStandardMaterial({ color: 0x92653b, roughness: 0.88 }));
+          pk.position.set(mx, my, mz); pk.castShadow = true; continental.add(pk);
+        });
+        group.add(continental); plateGroups.push(continental);
+
+        const mixed = new THREE.Group(); mixed.position.set(3.0, 0, 0);
+        const mxMantle = new THREE.Mesh(new THREE.BoxGeometry(2.3, 0.62, 2.5), new THREE.MeshStandardMaterial({ map: textures.magma, roughness: 0.55 })); mxMantle.position.y = -0.65;
+        const mxOcCrust = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.34, 2.5), new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.82 })); mxOcCrust.position.set(-0.57, -0.17, 0);
+        const mxWater = new THREE.Mesh(new THREE.BoxGeometry(1.16, 0.58, 2.52), new THREE.MeshStandardMaterial({ map: textures.ocean, color: 0x0284c7, roughness: 0.15, transparent: true, opacity: 0.74 })); mxWater.position.set(-0.57, 0.29, 0);
+        const mxContCrust = new THREE.Mesh(new THREE.BoxGeometry(1.18, 0.88, 2.5), new THREE.MeshStandardMaterial({ map: textures.strata, roughness: 0.85 })); mxContCrust.position.set(0.56, 0.1, 0); mxContCrust.castShadow = true;
+        const mxGreenTop = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.12, 2.52), new THREE.MeshStandardMaterial({ map: textures.land, roughness: 0.82 })); mxGreenTop.position.set(0.56, 0.58, 0);
+        const coastalPeak = new THREE.Mesh(new THREE.ConeGeometry(0.45, 0.62, 6), new THREE.MeshStandardMaterial({ color: 0x4d7c3f, roughness: 0.84 })); coastalPeak.position.set(0.65, 0.92, -0.2); coastalPeak.castShadow = true;
+        mixed.add(mxMantle, mxOcCrust, mxWater, mxContCrust, mxGreenTop, coastalPeak);
+        group.add(mixed); plateGroups.push(mixed);
+
+        return {
+          group, cameraPosition: [0, 3.6, 8.8], cameraTarget: [0, 0.2, 0],
+          update: (elapsed, delta, selectedType) => {
+            const idx = Math.round(selectedType) - 1;
+            plateGroups.forEach((pg, i) => {
+              const isFocused = i === idx;
+              pg.position.y = THREE.MathUtils.damp(pg.position.y, (isFocused ? 0.42 : -0.08) + Math.sin(elapsed * 2 + i * 1.4) * 0.06, 6, delta);
+              const s = THREE.MathUtils.damp(pg.scale.x, isFocused ? 1.12 : 0.94, 6, delta);
+              pg.scale.setScalar(s);
+              pg.rotation.y = Math.sin(elapsed * 0.8 + i) * 0.08;
+            });
+          },
+          dispose: () => disposeGroupResources(group, sharedTex),
+        };
+      }
+      // === الفصل الثالث: الغوص والبراكين وتشكل الجبال ===
+      function buildSubductionZoneScene(textures, sharedTex) {
+        const group = new THREE.Group();
+        addContactShadow(group, textures, -2.3, 11.4, 6.2);
+
+        const mantle = new THREE.Mesh(
+          new THREE.BoxGeometry(8.2, 2.3, 3.6),
+          new THREE.MeshStandardMaterial({ map: textures.magma, color: 0xc2410c, roughness: 0.58, transparent: true, opacity: 0.72 })
+        );
+        mantle.position.set(0, -1.05, 0); group.add(mantle);
+
+        const oceanicHorizontal = new THREE.Mesh(new THREE.BoxGeometry(3.5, 0.42, 3.55), new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.82 }));
+        oceanicHorizontal.position.set(-2.35, 0.25, 0); group.add(oceanicHorizontal);
+
+        const subductingSlab = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.42, 3.52), new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.85 }));
+        subductingSlab.position.set(0.35, -0.78, 0); subductingSlab.rotation.z = -0.68; group.add(subductingSlab);
+
+        const slabMarkers = [];
+        for (let i = 0; i < 6; i++) {
+          const mk = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.46, 3.62), new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.75 }));
+          group.add(mk); slabMarkers.push(mk);
+        }
+
+        const oceanWater = new THREE.Mesh(new THREE.BoxGeometry(3.6, 0.52, 3.56), new THREE.MeshStandardMaterial({ map: textures.ocean, color: 0x0284c7, roughness: 0.14, transparent: true, opacity: 0.65 }));
+        oceanWater.position.set(-2.3, 0.72, 0); group.add(oceanWater);
+
+        const continentalCrust = new THREE.Mesh(new THREE.BoxGeometry(4.2, 0.96, 3.58), new THREE.MeshStandardMaterial({ map: textures.strata, roughness: 0.85 }));
+        continentalCrust.position.set(1.9, 0.56, 0); continentalCrust.castShadow = true; continentalCrust.receiveShadow = true; group.add(continentalCrust);
+
+        const landTop = new THREE.Mesh(new THREE.BoxGeometry(4.22, 0.14, 3.6), new THREE.MeshStandardMaterial({ map: textures.land, roughness: 0.82 }));
+        landTop.position.set(1.9, 1.08, 0); group.add(landTop);
+
+        const volcanoCone = new THREE.Mesh(new THREE.ConeGeometry(1.15, 1.45, 16), new THREE.MeshStandardMaterial({ color: 0x57534e, roughness: 0.88 }));
+        volcanoCone.position.set(2.2, 1.82, 0); volcanoCone.castShadow = true; group.add(volcanoCone);
+
+        const craterGlow = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.18, 0.12, 12), new THREE.MeshStandardMaterial({ color: 0xff4500, emissive: 0xff3b00, emissiveIntensity: 1.8 }));
+        craterGlow.position.set(2.2, 2.52, 0); group.add(craterGlow);
+
+        const magmaBlobs = [];
+        for (let i = 0; i < 8; i++) {
+          const blob = new THREE.Mesh(new THREE.SphereGeometry(0.16, 12, 12), new THREE.MeshStandardMaterial({ color: 0xfacc15, emissive: 0xea580c, emissiveIntensity: 1.5 }));
+          group.add(blob); magmaBlobs.push(blob);
+        }
+
+        const ashPuffs = [];
+        for (let i = 0; i < 6; i++) {
+          const puff = new THREE.Mesh(new THREE.SphereGeometry(0.24, 12, 12), new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.95, transparent: true, opacity: 0.72 }));
+          group.add(puff); ashPuffs.push(puff);
+        }
+
+        const quakeFlashes = [];
+        for (let i = 0; i < 3; i++) {
+          const q = new THREE.Mesh(new THREE.RingGeometry(0.14, 0.24, 24), new THREE.MeshBasicMaterial({ color: 0xfef08a, side: THREE.DoubleSide, transparent: true, opacity: 0.9 }));
+          q.position.set(-0.2 + i * 0.65, -0.35 - i * 0.52, 1.82); group.add(q); quakeFlashes.push(q);
+        }
+
+        const pushArrow = createForceArrow(0xf59e0b, 1.25); pushArrow.position.set(-3.7, 1.25, 0.3); group.add(pushArrow);
+
+        return {
+          group, cameraPosition: [0.3, 3.1, 8.9], cameraTarget: [0.2, 0.25, 0],
+          update: (elapsed, _delta, rateCm) => {
+            const rate = rateCm * 0.08;
+            slabMarkers.forEach((mk, i) => {
+              const t = (elapsed * rate * 0.32 + i / slabMarkers.length) % 1;
+              if (t < 0.45) { mk.position.set(THREE.MathUtils.lerp(-4.0, -0.75, t / 0.45), 0.25, 0); mk.rotation.z = 0; }
+              else { const u = (t - 0.45) / 0.55; mk.position.set(THREE.MathUtils.lerp(-0.75, 1.55, u), THREE.MathUtils.lerp(0.18, -1.72, u), 0); mk.rotation.z = -0.68; }
+            });
+            magmaBlobs.forEach((blob, i) => {
+              const ph = (elapsed * (0.35 + rate * 0.3) + i / magmaBlobs.length) % 1;
+              blob.position.set(THREE.MathUtils.lerp(1.4, 2.2, ph) + Math.sin(elapsed * 4 + i) * 0.08, THREE.MathUtils.lerp(-1.4, 2.45, ph), 0.35 * (1 - ph));
+              blob.scale.setScalar(0.85 + Math.sin(ph * Math.PI) * 0.45);
+            });
+            ashPuffs.forEach((puff, i) => {
+              const ph = (elapsed * (0.4 + rate * 0.25) + i / ashPuffs.length) % 1;
+              puff.position.set(2.2 + Math.sin(elapsed * 1.5 + i) * 0.22 * ph, 2.55 + ph * 1.65, Math.cos(i * 1.9) * 0.18 * ph);
+              puff.scale.setScalar(0.65 + ph * 1.65); puff.material.opacity = (1 - ph) * 0.78;
+            });
+            quakeFlashes.forEach((q, i) => {
+              const ph = (elapsed * 1.1 + i * 0.33) % 1;
+              q.scale.setScalar(0.4 + ph * 2.2); q.material.opacity = (1 - ph) * 0.95;
+            });
+            pushArrow.position.x = -3.7 + Math.sin(elapsed * 3) * 0.2;
+          },
+          dispose: () => disposeGroupResources(group, sharedTex),
+        };
+      }
+
+      function buildVolcanoComparisonScene(textures, sharedTex) {
+        const group = new THREE.Group();
+        addContactShadow(group, textures, -1.65, 11.4, 6.2);
+
+        const bedrock = new THREE.Mesh(new THREE.BoxGeometry(8.6, 1.3, 3.6), new THREE.MeshStandardMaterial({ map: textures.strata, roughness: 0.88 }));
+        bedrock.position.y = -0.92; bedrock.receiveShadow = true; group.add(bedrock);
+
+        // البركان الطفحي (يسار)
+        const effGroup = new THREE.Group(); effGroup.position.set(-2.2, -0.28, 0);
+        const shieldCone = new THREE.Mesh(new THREE.ConeGeometry(1.95, 1.35, 24), new THREE.MeshStandardMaterial({ color: 0x3f434a, roughness: 0.86 }));
+        shieldCone.position.y = 0.67; shieldCone.castShadow = true;
+        const effChamber = new THREE.Mesh(new THREE.SphereGeometry(0.45, 16, 16), new THREE.MeshStandardMaterial({ color: 0xf97316, emissive: 0xea580c, emissiveIntensity: 1.2 }));
+        effChamber.position.set(0, -0.55, 1.45); effChamber.scale.set(1.3, 0.7, 0.45);
+        const effConduit = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.14, 1.9, 10), new THREE.MeshStandardMaterial({ color: 0xf97316, emissive: 0xea580c, emissiveIntensity: 1.3 }));
+        effConduit.position.set(0, 0.42, 0);
+        effGroup.add(shieldCone, effChamber, effConduit);
+
+        const lavaDrops = [];
+        for (let i = 0; i < 18; i++) {
+          const drop = new THREE.Mesh(new THREE.SphereGeometry(0.11, 10, 10), new THREE.MeshStandardMaterial({ color: 0xfacc15, emissive: 0xf97316, emissiveIntensity: 1.5, roughness: 0.2 }));
+          effGroup.add(drop);
+          lavaDrops.push({ mesh: drop, angle: ((i % 6) / 6) * Math.PI * 2, phase: i / 18 });
+        }
+        group.add(effGroup);
+
+        // البركان الانفجاري (يمين)
+        const expGroup = new THREE.Group(); expGroup.position.set(2.2, -0.28, 0);
+        const stratoCone = new THREE.Mesh(new THREE.ConeGeometry(1.65, 2.05, 24), new THREE.MeshStandardMaterial({ color: 0x57534e, roughness: 0.9 }));
+        stratoCone.position.y = 1.02; stratoCone.castShadow = true;
+        const expChamber = new THREE.Mesh(new THREE.SphereGeometry(0.55, 18, 18), new THREE.MeshStandardMaterial({ color: 0xef4444, emissive: 0xdc2626, emissiveIntensity: 1.6 }));
+        expChamber.position.set(0, -0.55, 1.48); expChamber.scale.set(1.4, 0.85, 0.5);
+        const expChimney = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.18, 2.55, 12), new THREE.MeshStandardMaterial({ color: 0xff3b30, emissive: 0xdc2626, emissiveIntensity: 1.6 }));
+        expChimney.position.set(0, 0.72, 0.12);
+        expGroup.add(stratoCone, expChamber, expChimney);
+
+        const ashCloud = [];
+        for (let i = 0; i < 14; i++) {
+          const puff = new THREE.Mesh(new THREE.DodecahedronGeometry(0.28, 1), new THREE.MeshStandardMaterial({ color: i % 3 === 0 ? 0x475569 : 0x94a3b8, roughness: 0.96, transparent: true, opacity: 0.85 }));
+          expGroup.add(puff); ashCloud.push({ mesh: puff, offset: i / 14, rad: 0.2 + (i % 4) * 0.14 });
+        }
+
+        const bombs = [];
+        for (let i = 0; i < 10; i++) {
+          const bomb = new THREE.Mesh(new THREE.DodecahedronGeometry(0.1, 0), new THREE.MeshStandardMaterial({ color: 0xfef08a, emissive: 0xff4500, emissiveIntensity: 1.9 }));
+          expGroup.add(bomb);
+          const a = (i / 10) * Math.PI * 2;
+          bombs.push({ mesh: bomb, vx: Math.cos(a) * (0.9 + (i % 3) * 0.35), vz: Math.sin(a) * (0.8 + (i % 2) * 0.3), phase: i / 10 });
+        }
+        group.add(expGroup);
+
+        return {
+          group, cameraPosition: [0, 3.1, 9.2], cameraTarget: [0, 0.75, 0],
+          update: (elapsed, _delta, gasPressurePct) => {
+            const power = THREE.MathUtils.clamp(gasPressurePct / 100, 0.15, 1);
+            lavaDrops.forEach((d) => {
+              const t = (elapsed * 0.42 + d.phase) % 1;
+              const radius = 0.15 + t * 1.72;
+              d.mesh.position.set(Math.cos(d.angle) * radius, 1.36 * (1 - t) + 0.04, Math.sin(d.angle) * radius);
+              d.mesh.scale.set(1.3, 0.65, 1.3);
+            });
+            const chamberPulse = 1 + Math.sin(elapsed * 10) * 0.12 * power;
+            expChamber.scale.set(1.4 * chamberPulse, 0.85 * chamberPulse, 0.5);
+            ashCloud.forEach((p, idx) => {
+              const ph = (elapsed * (0.45 + power * 0.45) + p.offset) % 1;
+              const spread = ph * (0.95 + power * 0.75);
+              p.mesh.position.set(Math.cos(idx * 2.1 + elapsed) * spread * p.rad * 2.2, 2.02 + ph * (1.8 + power * 1.4), Math.sin(idx * 2.1 + elapsed) * spread * p.rad * 1.6);
+              p.mesh.scale.setScalar(0.55 + ph * (1.45 + power * 0.8)); p.mesh.material.opacity = (1 - ph) * 0.86;
+            });
+            bombs.forEach((b) => {
+              const t = (elapsed * (0.65 + power * 0.55) + b.phase) % 1;
+              const y = 2.0 + (3.2 * power * t - 4.6 * t * t);
+              b.mesh.position.set(b.vx * t * (0.8 + power * 0.7), Math.max(0.1, y), b.vz * t * (0.8 + power * 0.7));
+              b.mesh.rotation.x += 0.12; b.mesh.rotation.y += 0.09; b.mesh.visible = y > 0.15;
+            });
+          },
+          dispose: () => disposeGroupResources(group, sharedTex),
+        };
+      }
+
+      function buildHimalayasCollisionScene(textures, sharedTex) {
+        const group = new THREE.Group();
+        addContactShadow(group, textures, -1.9, 11.2, 6.2);
+
+        const mantle = new THREE.Mesh(new THREE.BoxGeometry(8.2, 1.25, 3.6), new THREE.MeshStandardMaterial({ map: textures.magma, roughness: 0.58 }));
+        mantle.position.y = -1.2; group.add(mantle);
+
+        const oceanSlab = new THREE.Mesh(new THREE.BoxGeometry(2.8, 0.35, 3.56), new THREE.MeshStandardMaterial({ map: textures.ocean, color: 0x0284c7, roughness: 0.16, transparent: true, opacity: 0.82 }));
+        oceanSlab.position.set(0, 0.25, 0); group.add(oceanSlab);
+
+        const divingRoot = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.32, 3.48), new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.86 }));
+        divingRoot.position.set(0.35, -0.7, 0); divingRoot.rotation.z = -0.75; group.add(divingRoot);
+
+        const indiaPlate = new THREE.Group();
+        const indiaCrust = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.9, 3.58), new THREE.MeshStandardMaterial({ map: textures.strata, roughness: 0.85 })); indiaCrust.position.y = -0.05; indiaCrust.castShadow = true;
+        const indiaTop = new THREE.Mesh(new THREE.BoxGeometry(3.22, 0.14, 3.6), new THREE.MeshStandardMaterial({ color: 0xb48448, roughness: 0.82 })); indiaTop.position.y = 0.44;
+        indiaPlate.add(indiaCrust, indiaTop); group.add(indiaPlate);
+
+        const asiaPlate = new THREE.Group();
+        const asiaCrust = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.9, 3.58), new THREE.MeshStandardMaterial({ map: textures.strata, roughness: 0.85 })); asiaCrust.position.y = -0.05; asiaCrust.castShadow = true;
+        const asiaTop = new THREE.Mesh(new THREE.BoxGeometry(3.22, 0.14, 3.6), new THREE.MeshStandardMaterial({ map: textures.land, roughness: 0.82 })); asiaTop.position.y = 0.44;
+        asiaPlate.add(asiaCrust, asiaTop); group.add(asiaPlate);
+
+        const himalayaMassif = new THREE.Group();
+        const snowMat = new THREE.MeshStandardMaterial({ map: textures.snowRock, roughness: 0.72, metalness: 0.05 });
+        [
+          { x: 0, z: 0, r: 1.05, h: 2.35 }, { x: -0.78, z: 0.55, r: 0.82, h: 1.75 }, { x: 0.72, z: -0.5, r: 0.88, h: 1.95 },
+          { x: -0.55, z: -0.82, r: 0.72, h: 1.55 }, { x: 0.65, z: 0.78, r: 0.78, h: 1.68 }, { x: 0.08, z: -1.15, r: 0.65, h: 1.42 },
+        ].forEach((p) => {
+          const cone = new THREE.Mesh(new THREE.ConeGeometry(p.r, p.h, 6), snowMat);
+          cone.position.set(p.x, p.h / 2, p.z); cone.rotation.y = p.x * 1.4; cone.castShadow = true; cone.receiveShadow = true;
+          himalayaMassif.add(cone);
+        });
+        himalayaMassif.position.set(0.1, 0.35, 0); group.add(himalayaMassif);
+
+        const indiaArrow = createForceArrow(0xf59e0b, 1.35); indiaArrow.position.set(-4.35, 0.95, 0.2); group.add(indiaArrow);
+
+        return {
+          group, cameraPosition: [0.4, 3.2, 8.8], cameraTarget: [0, 0.5, 0],
+          update: (elapsed, _delta, collisionPct) => {
+            const p = THREE.MathUtils.clamp(THREE.MathUtils.clamp(collisionPct / 100, 0, 1) + Math.sin(elapsed * 1.1) * 0.07, 0, 1);
+            const oceanClose = THREE.MathUtils.clamp(p / 0.52, 0, 1);
+            indiaPlate.position.x = THREE.MathUtils.lerp(-2.75, -1.45, oceanClose);
+            asiaPlate.position.x = THREE.MathUtils.lerp(2.75, 1.65, oceanClose);
+            oceanSlab.scale.x = Math.max(0.01, 1 - oceanClose); oceanSlab.visible = oceanClose < 0.96;
+            divingRoot.position.y = THREE.MathUtils.lerp(-0.35, -1.35, p);
+            const uplift = THREE.MathUtils.clamp((p - 0.38) / 0.62, 0, 1);
+            const smoothUplift = uplift * uplift * (3 - 2 * uplift);
+            himalayaMassif.scale.set(0.65 + smoothUplift * 0.45, Math.max(0.04, smoothUplift * 1.15), 1);
+            himalayaMassif.visible = uplift > 0.02;
+            indiaArrow.position.x = indiaPlate.position.x - 1.9 + Math.sin(elapsed * 3.5) * 0.15;
+          },
+          dispose: () => disposeGroupResources(group, sharedTex),
+        };
+      }
+
+      function buildAndesMountainsScene(textures, sharedTex) {
+        const group = new THREE.Group();
+        addContactShadow(group, textures, -2.1, 11.4, 6.2);
+
+        const mantle = new THREE.Mesh(new THREE.BoxGeometry(8.4, 2.0, 3.6), new THREE.MeshStandardMaterial({ map: textures.magma, color: 0xc2410c, roughness: 0.58, transparent: true, opacity: 0.72 }));
+        mantle.position.y = -0.95; group.add(mantle);
+
+        const nazcaShelf = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.38, 3.54), new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.84 }));
+        nazcaShelf.position.set(-2.6, 0.25, 0); group.add(nazcaShelf);
+
+        const nazcaDive = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.38, 3.5), new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.86 }));
+        nazcaDive.position.set(0.05, -0.75, 0); nazcaDive.rotation.z = -0.62; group.add(nazcaDive);
+
+        const pacificWater = new THREE.Mesh(new THREE.BoxGeometry(3.35, 0.52, 3.56), new THREE.MeshStandardMaterial({ map: textures.ocean, color: 0x0284c7, roughness: 0.16, transparent: true, opacity: 0.68 }));
+        pacificWater.position.set(-2.55, 0.7, 0); group.add(pacificWater);
+
+        const samCrust = new THREE.Mesh(new THREE.BoxGeometry(4.5, 0.98, 3.58), new THREE.MeshStandardMaterial({ map: textures.strata, roughness: 0.85 }));
+        samCrust.position.set(1.9, 0.54, 0); samCrust.castShadow = true; group.add(samCrust);
+
+        const samTop = new THREE.Mesh(new THREE.BoxGeometry(4.52, 0.14, 3.6), new THREE.MeshStandardMaterial({ color: 0x6b8e4e, roughness: 0.84 }));
+        samTop.position.set(1.9, 1.06, 0); group.add(samTop);
+
+        const plutons = [];
+        for (let i = 0; i < 4; i++) {
+          const pl = new THREE.Mesh(new THREE.SphereGeometry(0.32, 14, 14), new THREE.MeshStandardMaterial({ color: 0xf97316, emissive: 0xdc2626, emissiveIntensity: 1.2, roughness: 0.35 }));
+          pl.position.set(0.95 + (i % 2) * 0.45, -0.35 + i * 0.32, (i - 1.5) * 0.82); group.add(pl); plutons.push(pl);
+        }
+
+        const andesChain = new THREE.Group();
+        const andesMat = new THREE.MeshStandardMaterial({ color: 0x785038, roughness: 0.88 });
+        const snowTipMat = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.65 });
+        const smokePuffs = [];
+        [
+          { x: 0.9, z: -1.05, r: 0.72, h: 1.65, active: true },
+          { x: 1.05, z: -0.15, r: 0.9, h: 2.1, active: true },
+          { x: 0.95, z: 0.85, r: 0.78, h: 1.8, active: false },
+          { x: 1.65, z: 0.35, r: 0.68, h: 1.45, active: false },
+        ].forEach((pk, idx) => {
+          const cone = new THREE.Mesh(new THREE.ConeGeometry(pk.r, pk.h, 8), andesMat); cone.position.set(pk.x, pk.h / 2, pk.z); cone.castShadow = true; andesChain.add(cone);
+          const cap = new THREE.Mesh(new THREE.ConeGeometry(pk.r * 0.32, pk.h * 0.3, 8), snowTipMat); cap.position.set(pk.x, pk.h * 0.86, pk.z); andesChain.add(cap);
+          if (pk.active) {
+            for (let s = 0; s < 3; s++) {
+              const puff = new THREE.Mesh(new THREE.SphereGeometry(0.18, 10, 10), new THREE.MeshStandardMaterial({ color: 0x94a3b8, transparent: true, opacity: 0.72 }));
+              group.add(puff); smokePuffs.push({ mesh: puff, bx: pk.x, bz: pk.z, bh: pk.h, offset: (idx * 0.4 + s / 3) % 1 });
+            }
+          }
+        });
+        andesChain.position.y = 1.02; group.add(andesChain);
+
+        const nazcaArrow = createForceArrow(0x38bdf8, 1.25); nazcaArrow.position.set(-3.7, 1.25, 0.3); group.add(nazcaArrow);
+
+        return {
+          group, cameraPosition: [0.3, 3.2, 8.9], cameraTarget: [0.2, 0.45, 0],
+          update: (elapsed, _delta, growthPct) => {
+            const g = THREE.MathUtils.clamp(growthPct / 100, 0.08, 1);
+            const effG = g * (0.92 + Math.sin(elapsed * 1.4) * 0.08);
+            samCrust.scale.y = 0.85 + effG * 0.42;
+            const chainScaleY = 0.25 + effG * 0.9;
+            andesChain.scale.set(0.8 + effG * 0.25, chainScaleY, 1);
+            plutons.forEach((pl, i) => pl.scale.setScalar(0.65 + effG * 0.55 + Math.sin(elapsed * 3.5 + i) * 0.1));
+            smokePuffs.forEach((sp) => {
+              const ph = (elapsed * 0.48 + sp.offset) % 1;
+              sp.mesh.position.set(sp.bx + ph * 0.38, 1.02 + sp.bh * chainScaleY + ph * 1.15, sp.bz + Math.sin(elapsed * 2 + sp.offset * 6) * 0.12);
+              sp.mesh.scale.setScalar(0.55 + ph * 1.35); sp.mesh.material.opacity = (1 - ph) * 0.72 * g;
+            });
+            nazcaArrow.position.x = -3.7 + Math.sin(elapsed * 3) * 0.18;
+          },
+          dispose: () => disposeGroupResources(group, sharedTex),
+        };
+      }
+
+      function buildPhenomenonScene(id, textures) {
+        const sharedTex = new Set([
+          textures.strata, textures.strataBump, textures.magma, textures.basaltAgeBands,
+          textures.ocean, textures.waterBump, textures.land, textures.rockBump,
+          textures.snowRock, textures.seismoPaper, textures.contactShadow,
+        ]);
+        const builders = {
+          'earthquake-waves': buildEarthquakeWavesScene,
+          'tsunami-effects': buildTsunamiEffectsScene,
+          'fault-rupture': buildFaultRuptureScene,
+          'rock-folds': buildRockFoldsScene,
+          'continental-drift': buildContinentalDriftScene,
+          'ocean-ridge': buildOceanRidgeScene,
+          'convection-currents': buildConvectionCurrentsScene,
+          'plate-types': buildPlateTypesScene,
+          'subduction-zone': buildSubductionZoneScene,
+          'volcano-comparison': buildVolcanoComparisonScene,
+          'himalayas-collision': buildHimalayasCollisionScene,
+          'andes-mountains': buildAndesMountainsScene,
+        };
+        const handle = builders[id](textures, sharedTex);
+        applyRealisticBumpMaps(handle.group, textures);
+        const warmGlow = new THREE.PointLight(0xff7a29, 2.2, 10, 1.8);
+        warmGlow.position.set(0, -0.6, 2.2);
+        handle.group.add(warmGlow);
+        return handle;
+      }
+
+      // === حالة التطبيق والتحكم في الكتاب ثلاثي الأبعاد والعارض ===
+      const state = {
+        isBookOpen: false,
+        spreadIndex: 0,
+        flipDirection: null,
+        activePhenomenon: null,
+        exploredIds: new Set(),
+        masteredIds: new Set(),
+        isPlaying: true,
+        showLabels: true,
+        showDrawer: true,
+        autoRotate: false,
+        soundOn: true,
+        paramValue: 0,
+        quizOption: null,
+        quizSubmitted: false,
+      };
+
+      const elHeader = document.getElementById('app-header');
+      const elNavChapters = document.getElementById('nav-chapters');
+      const elBtnTopAction = document.getElementById('btn-top-action');
+      const elBookStage = document.getElementById('book-stage');
+      const elViewerStage = document.getElementById('viewer-stage');
+      const elCanvasWrap = document.getElementById('viewer-canvas-wrap');
+      const elLabels = document.getElementById('viewer-labels');
+      const elDrawer = document.getElementById('viewer-drawer');
+      const elDrawerBody = document.getElementById('viewer-drawer-body');
+      const elSlider = document.getElementById('param-slider');
+
+      function renderHeader() {
+        elHeader.classList.toggle('hidden', Boolean(state.activePhenomenon));
+        const curChapterId = BOOK_SPREADS[state.spreadIndex].chapterId;
+        elNavChapters.innerHTML = CHAPTERS.map((ch) => {
+          const active = state.isBookOpen && curChapterId === ch.id;
+          return `<button type="button" data-jump-chapter="${ch.firstSpread}" class="py-1 border-b-2 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${active ? 'border-amber-400 text-amber-100' : 'border-transparent hover:text-slate-100 hover:border-slate-600'}">${ch.title}</button>`;
+        }).join('');
+        elNavChapters.querySelectorAll('[data-jump-chapter]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const target = Number(btn.getAttribute('data-jump-chapter'));
+            if (!state.isBookOpen) { soundFx.playBookOpen(); state.isBookOpen = true; }
+            else if (target !== state.spreadIndex) { soundFx.playPageFlip(); }
+            state.spreadIndex = target;
+            renderHeader(); renderBook();
+          });
+        });
+        elBtnTopAction.textContent = state.isBookOpen ? 'إغلاق الكتاب' : 'افتح الكتاب';
+      }
+
+      function renderElementCard(phenomenonId, pageNumber, pageHeader, pageIntro, side) {
+        const item = PHENOMENA[phenomenonId];
+        const isExplored = state.exploredIds.has(phenomenonId);
+        const isMastered = state.masteredIds.has(phenomenonId);
+        const spread = BOOK_SPREADS[state.spreadIndex];
+        const statusText = isMastered
+          ? '<span class="text-[11px] font-bold text-emerald-700">✓ أتقنت الدرس</span>'
+          : isExplored
+            ? '<span class="text-[11px] font-semibold text-amber-800">• تم الاستكشاف</span>'
+            : '';
+
+        return `
+          <div class="paper-page relative flex flex-col justify-between p-5 sm:p-7 h-full text-slate-900 ${side === 'right' ? 'gutter-shadow-left rounded-r-xl border-l border-amber-900/15' : 'gutter-shadow-right rounded-l-xl'}">
+            <div>
+              <div class="flex items-center justify-between text-xs text-stone-500 pb-2.5 border-b border-stone-300/80">
+                <span class="font-medium truncate">${spread.chapterTitle}</span>
+                <span class="font-mono-num shrink-0">صفحة ${pageNumber}</span>
+              </div>
+              <div class="mt-4">
+                <p class="text-[11px] font-bold tracking-wide text-amber-800">${pageHeader}</p>
+                <h2 class="font-display text-lg sm:text-xl font-extrabold text-slate-900 mt-1 leading-snug">${item.title}</h2>
+                <p class="text-xs sm:text-sm text-stone-700 mt-2 leading-relaxed">${pageIntro}</p>
+              </div>
+              <button type="button" data-open-3d="${phenomenonId}" class="group mt-4 w-full relative rounded-xl overflow-hidden border border-stone-300 shadow-sm hover:shadow-md hover:border-amber-600/60 transition-all text-right cursor-pointer focus:outline-none">
+                <div class="h-36 sm:h-40 w-full relative">${renderMiniDiagramHTML(phenomenonId)}</div>
+                <div class="px-3.5 py-2.5 bg-slate-900 text-amber-100 flex items-center justify-between gap-2 text-xs font-bold group-hover:bg-slate-800 transition-colors">
+                  <span>عرض بالواقع الثلاثي الأبعاد 3D</span>
+                  <span class="text-[11px] text-amber-300 font-semibold">اضغط للاستكشاف ←</span>
+                </div>
+              </button>
+            </div>
+            <div class="mt-4 pt-3 border-t border-stone-300/75 flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2">${statusText || '<span class="text-[11px] text-stone-500">اضغط على النموذج 3D للشرح المتحرك</span>'}</div>
+              <button type="button" data-open-3d="${phenomenonId}" class="text-xs font-bold text-amber-800 hover:text-amber-600 underline underline-offset-4 cursor-pointer">فتح 3D</button>
+            </div>
+          </div>`;
+      }
+
+      function renderBook() {
+        if (state.activePhenomenon) { elBookStage.classList.add('hidden'); return; }
+        elBookStage.classList.remove('hidden');
+
+        if (!state.isBookOpen) {
+          elBookStage.innerHTML = `
+            <div class="book-stage h-full w-full flex flex-col items-center justify-center px-4 py-4">
+              <div class="relative flex flex-col items-center">
+                <button type="button" id="btn-cover-open" class="book-assembly group relative w-[300px] sm:w-[370px] h-[430px] sm:h-[505px] rounded-l-2xl rounded-r-md cursor-pointer focus:outline-none" style="transform: rotateY(14deg) rotateX(4deg); box-shadow: -28px 34px 64px rgba(0, 0, 0, 0.7), inset 0 0 0 1px rgba(212, 165, 72, 0.35); background: linear-gradient(145deg, #1E3354 0%, #101D33 58%, #091220 100%);">
+                  <div class="absolute inset-y-0 right-0 w-7 rounded-r-md" style="background: linear-gradient(90deg, #0b1322 0%, #1c3152 55%, #0c1626 100%); box-shadow: inset -2px 0 6px rgba(0,0,0,0.6);"></div>
+                  <div class="absolute inset-y-2.5 -left-2 w-2.5 rounded-l-sm bg-gradient-to-b from-[#efe6d2] via-[#dfd2b8] to-[#cbbba0] border-l border-stone-400/50"></div>
+                  <div class="relative h-full w-full p-7 sm:p-9 pr-11 flex flex-col justify-between text-right">
+                    <div class="border border-amber-400/35 rounded-xl p-5 h-full flex flex-col justify-between bg-slate-950/20">
+                      <div>
+                        <p class="text-[11px] font-bold tracking-widest text-amber-300/90">كتاب علمي تفاعلي ثلاثي الأبعاد</p>
+                        <h1 class="font-display text-2xl sm:text-3xl font-extrabold text-amber-50 mt-3 leading-snug">الديناميكية الداخلية للكرة الأرضية</h1>
+                        <p class="text-xs sm:text-sm text-slate-300 mt-3 leading-relaxed">الزلازل، الفوالق والطيات، زحزحة القارات، نشاط الظهرات، ظاهرة الغوص، البراكين وتشكل السلاسل الجبلية.</p>
+                      </div>
+                      <div class="my-3 py-3 border-y border-amber-400/20 flex items-center justify-center"><div class="w-40 h-24 rounded-lg overflow-hidden border border-amber-400/30">${renderMiniDiagramHTML('ocean-ridge')}</div></div>
+                      <div class="flex items-center justify-between pt-2">
+                        <span class="text-xs text-slate-300">3 فصول · 12 ظاهرة 3D</span>
+                        <span class="px-4 py-2 rounded-lg bg-amber-500 text-slate-950 text-xs sm:text-sm font-extrabold group-hover:bg-amber-400 transition-colors shadow-lg">افتح الكتاب ←</span>
+                      </div>
+                    </div>
+                  </div>
+                </button>
+                <p class="mt-5 text-xs text-slate-400">اضغط على غلاف الكتاب لفتحه واستكشاف الدروس ثلاثية الأبعاد</p>
+              </div>
+            </div>`;
+          document.getElementById('btn-cover-open').addEventListener('click', () => {
+            soundFx.playBookOpen(); state.isBookOpen = true; renderHeader(); renderBook();
+          });
+          return;
+        }
+
+        const spread = BOOK_SPREADS[state.spreadIndex];
+        const totalSpreads = BOOK_SPREADS.length;
+        const flipOverlay = state.flipDirection === 'next'
+          ? '<div class="flip-sheet animate-flip-next absolute inset-y-0 left-0 w-1/2 paper-page rounded-l-xl border border-amber-900/20 shadow-2xl z-30"></div>'
+          : state.flipDirection === 'prev'
+            ? '<div class="flip-sheet animate-flip-prev absolute inset-y-0 right-0 w-1/2 paper-page rounded-r-xl border border-amber-900/20 shadow-2xl z-30"></div>'
+            : '';
+
+        elBookStage.innerHTML = `
+          <div class="book-stage h-full w-full flex flex-col items-center justify-between px-3 sm:px-6 py-3 sm:py-4 overflow-y-auto">
+            <div class="w-full max-w-5xl flex flex-wrap items-center justify-between gap-2 shrink-0">
+              <div class="flex items-center gap-2">
+                ${CHAPTERS.map((ch) => {
+                  const active = spread.chapterId === ch.id;
+                  return `<button type="button" data-ch-jump="${ch.firstSpread}" class="px-3 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer ${active ? 'bg-amber-500 text-slate-950' : 'bg-slate-800/80 text-slate-300 hover:bg-slate-700'}">${ch.number}. ${ch.title}</button>`;
+                }).join('')}
+              </div>
+              <div class="flex items-center gap-3 text-xs text-slate-300">
+                <span>تم استكشاف <strong class="font-mono-num text-amber-300">${state.exploredIds.size}/12</strong></span>
+                <span class="text-slate-600">|</span>
+                <span>الإتقان <strong class="font-mono-num text-emerald-400">${state.masteredIds.size}/12</strong></span>
+              </div>
+            </div>
+
+            <div class="relative w-full max-w-5xl flex-1 min-h-[420px] max-h-[600px] my-2 flex items-center justify-center">
+              <div class="book-assembly relative w-full h-full rounded-2xl p-1.5 sm:p-2.5 bg-gradient-to-b from-[#1a2b48] to-[#0f1a2d] border border-amber-500/30 shadow-[0_28px_70px_rgba(0,0,0,0.72)]">
+                <div class="relative w-full h-full grid grid-cols-1 md:grid-cols-2 rounded-xl overflow-hidden bg-[#ebe2cf]">
+                  <div class="hidden md:block pointer-events-none absolute inset-y-0 right-1/2 translate-x-1/2 w-5 z-20" style="background: linear-gradient(90deg, rgba(0,0,0,0) 0%, rgba(28,18,8,0.34) 50%, rgba(0,0,0,0) 100%);"></div>
+                  ${flipOverlay}
+                  <div class="h-full min-h-0">${renderElementCard(spread.rightPhenomenonId, spread.rightPageNumber, spread.rightPageHeader, spread.rightIntro, 'right')}</div>
+                  <div class="h-full min-h-0 border-t md:border-t-0 border-stone-300">${renderElementCard(spread.leftPhenomenonId, spread.leftPageNumber, spread.leftPageHeader, spread.leftIntro, 'left')}</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="w-full max-w-5xl flex flex-col sm:flex-row items-center justify-between gap-2.5 shrink-0">
+              <p class="text-[11px] sm:text-xs text-amber-200/90 bg-slate-900/75 border border-slate-700/70 rounded-lg px-3 py-1.5 max-w-2xl truncate">${spread.factNote}</p>
+              <div class="flex items-center gap-2 shrink-0">
+                <button type="button" id="btn-prev-spread" ${state.spreadIndex === 0 ? 'disabled' : ''} class="px-3.5 py-2 rounded-lg text-xs font-bold bg-slate-800 hover:bg-slate-700 disabled:opacity-35 disabled:pointer-events-none text-slate-100 border border-slate-700 transition-colors cursor-pointer">→ الصفحة السابقة</button>
+                <span class="font-mono-num text-xs text-slate-300 px-2">${state.spreadIndex + 1} / ${totalSpreads}</span>
+                <button type="button" id="btn-next-spread" ${state.spreadIndex === totalSpreads - 1 ? 'disabled' : ''} class="px-3.5 py-2 rounded-lg text-xs font-bold bg-amber-500 hover:bg-amber-400 disabled:opacity-35 disabled:pointer-events-none text-slate-950 transition-colors cursor-pointer">الصفحة التالية ←</button>
+                <button type="button" id="btn-close-book" class="px-2.5 py-2 rounded-lg text-xs font-medium bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-700 transition-colors cursor-pointer">الغلاف</button>
+              </div>
+            </div>
+          </div>`;
+
+        elBookStage.querySelectorAll('[data-ch-jump]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const idx = Number(btn.getAttribute('data-ch-jump'));
+            if (idx !== state.spreadIndex) { soundFx.playPageFlip(); state.spreadIndex = idx; renderHeader(); renderBook(); }
+          });
+        });
+        elBookStage.querySelectorAll('[data-open-3d]').forEach((btn) => {
+          btn.addEventListener('click', () => openViewer(btn.getAttribute('data-open-3d')));
+        });
+        document.getElementById('btn-prev-spread').addEventListener('click', () => triggerSpread(-1));
+        document.getElementById('btn-next-spread').addEventListener('click', () => triggerSpread(1));
+        document.getElementById('btn-close-book').addEventListener('click', () => {
+          soundFx.playBookOpen(); state.isBookOpen = false; renderHeader(); renderBook();
+        });
+      }
+
+      function triggerSpread(delta) {
+        const next = state.spreadIndex + delta;
+        if (next < 0 || next >= BOOK_SPREADS.length) return;
+        soundFx.playPageFlip();
+        state.flipDirection = delta > 0 ? 'next' : 'prev';
+        state.spreadIndex = next;
+        renderHeader(); renderBook();
+        setTimeout(() => { state.flipDirection = null; renderBook(); }, 620);
+      }
+
+      // === عارض الظواهر ثلاثية الأبعاد (Three.js + OrbitControls + تسميات + اختبار) ===
+      let viewerCtx = null;
+
+      function destroyViewerScene() {
+        if (!viewerCtx) return;
+        cancelAnimationFrame(viewerCtx.rafId);
+        viewerCtx.ro.disconnect();
+        viewerCtx.controls.dispose();
+        viewerCtx.sceneHandle.dispose();
+        viewerCtx.textures.dispose();
+        viewerCtx.renderer.dispose();
+        elCanvasWrap.innerHTML = '';
+        elLabels.innerHTML = '';
+        viewerCtx = null;
+      }
+
+      function closeViewer() {
+        destroyViewerScene();
+        soundFx.playPageFlip();
+        state.activePhenomenon = null;
+        elViewerStage.classList.add('hidden');
+        renderHeader(); renderBook();
+      }
+
+      function renderDrawer() {
+        const item = PHENOMENA[state.activePhenomenon];
+        if (!item) return;
+        const isMastered = state.masteredIds.has(item.id);
+        const accentMap = { amber: 'border-amber-400/70 text-amber-200', sky: 'border-sky-400/70 text-sky-200', crimson: 'border-rose-400/70 text-rose-200', emerald: 'border-emerald-400/70 text-emerald-200' };
+
+        elDrawerBody.innerHTML = `
+          <div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[11px] font-bold text-amber-400">${item.chapterTitle}</span>
+              ${isMastered ? '<span class="text-[11px] font-bold text-emerald-400">✓ متقن</span>' : ''}
+            </div>
+            <h1 class="font-display text-lg font-extrabold text-white mt-1 leading-snug">${item.title}</h1>
+            <p class="text-xs text-slate-400 mt-1">${item.subtitle}</p>
+            <p class="text-xs sm:text-sm text-slate-200 mt-3 leading-relaxed bg-slate-900/70 p-3 rounded-xl border border-slate-800">${item.definition}</p>
+          </div>
+          <div>
+            <h2 class="text-xs font-bold text-amber-300 mb-2">أفكار أساسية للدرس</h2>
+            <ul class="space-y-1.5 text-xs text-slate-300 leading-relaxed">
+              ${item.keyPoints.map((pt) => `<li class="flex items-start gap-2"><span class="mt-1.5 w-1.5 h-1.5 rounded-full bg-amber-400 shrink-0"></span><span>${pt}</span></li>`).join('')}
+            </ul>
+          </div>
+          <div>
+            <h2 class="text-xs font-bold text-sky-300 mb-2">مراحل حدوث الظاهرة (شاهدها في 3D)</h2>
+            <ol class="space-y-1.5 text-xs text-slate-300 leading-relaxed">
+              ${item.steps.map((st, idx) => `<li class="flex items-start gap-2"><span class="font-mono-num text-[11px] font-bold text-sky-400 shrink-0">${idx + 1}.</span><span>${st}</span></li>`).join('')}
+            </ol>
+          </div>
+          <div class="pt-3 border-t border-slate-800">
+            <h2 class="text-xs font-bold text-emerald-300 mb-2">اختبر فهمك للظاهرة</h2>
+            <p class="text-xs text-slate-100 font-medium leading-relaxed">${item.quiz.question}</p>
+            <div class="mt-2.5 space-y-2">
+              ${item.quiz.options.map((opt, idx) => {
+                const selected = state.quizOption === idx;
+                const isCorrect = idx === item.quiz.correctIndex;
+                let cls = 'bg-slate-900 border-slate-700/80 text-slate-200 hover:border-slate-500';
+                if (state.quizSubmitted) {
+                  if (isCorrect) cls = 'bg-emerald-950/60 border-emerald-500 text-emerald-100';
+                  else if (selected) cls = 'bg-rose-950/60 border-rose-500 text-rose-100';
+                } else if (selected) {
+                  cls = 'bg-amber-950/50 border-amber-400 text-amber-100';
+                }
+                return `<button type="button" data-quiz-opt="${idx}" class="w-full text-right px-3 py-2 rounded-xl border text-xs transition-colors cursor-pointer ${cls}">${opt}</button>`;
+              }).join('')}
+            </div>
+            ${!state.quizSubmitted ? `<button type="button" id="btn-submit-quiz" ${state.quizOption === null ? 'disabled' : ''} class="mt-3 w-full py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 disabled:opacity-40 text-white text-xs font-bold transition-colors cursor-pointer">تحقق من الإجابة</button>` : `<p class="mt-3 text-xs leading-relaxed p-2.5 rounded-xl border ${state.quizOption === item.quiz.correctIndex ? 'bg-emerald-950/50 border-emerald-500/50 text-emerald-200' : 'bg-amber-950/50 border-amber-500/50 text-amber-200'}">${item.quiz.explanation}</p>`}
+          </div>`;
+
+        elDrawerBody.querySelectorAll('[data-quiz-opt]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            if (state.quizSubmitted) return;
+            state.quizOption = Number(btn.getAttribute('data-quiz-opt'));
+            renderDrawer();
+          });
+        });
+        const submitBtn = document.getElementById('btn-submit-quiz');
+        if (submitBtn) {
+          submitBtn.addEventListener('click', () => {
+            if (state.quizOption === null) return;
+            state.quizSubmitted = true;
+            const correct = state.quizOption === item.quiz.correctIndex;
+            soundFx.playQuizFeedback(correct);
+            if (correct) state.masteredIds.add(item.id);
+            renderDrawer();
+          });
+        }
+
+        // إنشاء عناصر التسميات العائمة 3D
+        elLabels.innerHTML = item.labels.map((lbl) => `
+          <div data-lbl-id="${lbl.id}" class="absolute top-0 left-0 px-2.5 py-1 rounded-lg bg-slate-950/88 border backdrop-blur-md text-[11px] sm:text-xs font-bold whitespace-nowrap shadow-lg transition-opacity duration-150 ${accentMap[lbl.accent]}">
+            ${lbl.text}
+          </div>`).join('');
+      }
+
+      function syncViewerUI() {
+        const item = PHENOMENA[state.activePhenomenon];
+        if (!item) return;
+        document.getElementById('viewer-accent-dot').style.backgroundColor = item.accentHex;
+        document.getElementById('viewer-top-chapter').textContent = item.chapterTitle;
+        document.getElementById('viewer-top-title').textContent = item.title;
+
+        document.getElementById('slider-label').textContent = item.parameter.label;
+        document.getElementById('slider-value').textContent = `${state.paramValue} ${item.parameter.unit}`;
+        document.getElementById('slider-low').textContent = item.parameter.lowHint;
+        document.getElementById('slider-high').textContent = item.parameter.highHint;
+        elSlider.min = item.parameter.min; elSlider.max = item.parameter.max;
+        elSlider.step = item.parameter.step; elSlider.value = state.paramValue;
+
+        const btnPlay = document.getElementById('btn-play-pause');
+        btnPlay.textContent = state.isPlaying ? 'إيقاف مؤقت' : 'تشغيل الحركة';
+
+        const btnAuto = document.getElementById('btn-auto-rotate');
+        btnAuto.className = `px-3 py-2 rounded-xl border text-xs font-semibold transition-colors cursor-pointer ${state.autoRotate ? 'bg-sky-500/20 border-sky-400/50 text-sky-200' : 'bg-slate-900 border-slate-700 text-slate-300'}`;
+
+        const btnLbl = document.getElementById('btn-toggle-labels');
+        btnLbl.className = `px-3 py-2.5 rounded-xl border backdrop-blur-md text-xs font-semibold shadow-lg transition-colors cursor-pointer ${state.showLabels ? 'bg-amber-500/20 border-amber-400/50 text-amber-100' : 'bg-slate-900/90 border-slate-700/80 text-slate-300'}`;
+        elLabels.classList.toggle('hidden', !state.showLabels);
+
+        document.getElementById('btn-toggle-sound').textContent = state.soundOn ? 'الصوت: مفعّل' : 'الصوت: صامت';
+        document.getElementById('btn-toggle-drawer').textContent = state.showDrawer ? 'إخفاء الشرح' : 'عرض الشرح والاختبار';
+        elDrawer.classList.toggle('hidden', !state.showDrawer);
+      }
+
+      function openViewer(id) {
+        destroyViewerScene();
+        soundFx.playLaunch3D();
+        state.activePhenomenon = id;
+        state.exploredIds.add(id);
+        state.paramValue = PHENOMENA[id].parameter.defaultValue;
+        state.isPlaying = true;
+        state.autoRotate = false;
+        state.quizOption = null;
+        state.quizSubmitted = false;
+
+        renderHeader(); renderBook();
+        elViewerStage.classList.remove('hidden');
+        renderDrawer(); syncViewerUI();
+
+        const width = elCanvasWrap.clientWidth || window.innerWidth;
+        const height = elCanvasWrap.clientHeight || window.innerHeight;
+        const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        renderer.setSize(width, height);
+        renderer.shadowMap.enabled = true;
+        renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+        renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        renderer.toneMappingExposure = 1.08;
+        elCanvasWrap.appendChild(renderer.domElement);
+
+        const scene = new THREE.Scene();
+        scene.background = new THREE.Color(0x09111e);
+        scene.fog = new THREE.FogExp2(0x09111e, 0.022);
+
+        const camera = new THREE.PerspectiveCamera(42, width / height, 0.1, 100);
+        const controls = new OrbitControls(camera, renderer.domElement);
+        controls.enableDamping = true; controls.dampingFactor = 0.06;
+        controls.minDistance = 4.2; controls.maxDistance = 15.5; controls.maxPolarAngle = Math.PI * 0.54;
+
+        scene.add(new THREE.HemisphereLight(0xdbeafe, 0x1e293b, 0.9));
+        const dirLight = new THREE.DirectionalLight(0xfffbeb, 1.9);
+        dirLight.position.set(6, 10, 7); dirLight.castShadow = true;
+        dirLight.shadow.mapSize.set(1024, 1024); dirLight.shadow.bias = -0.0005;
+        scene.add(dirLight);
+        const rimLight = new THREE.DirectionalLight(0x38bdf8, 0.7);
+        rimLight.position.set(-7, 4, -6); scene.add(rimLight);
+
+        const textures = createGeologicalTextures(Math.min(8, renderer.capabilities.getMaxAnisotropy()));
+        const sceneHandle = buildPhenomenonScene(id, textures);
+        scene.add(sceneHandle.group);
+        camera.position.set(...sceneHandle.cameraPosition);
+        controls.target.set(...sceneHandle.cameraTarget);
+        controls.update();
+
+        const ro = new ResizeObserver((entries) => {
+          for (const entry of entries) {
+            const w = entry.contentRect.width; const h = entry.contentRect.height;
+            if (w > 0 && h > 0) { camera.aspect = w / h; camera.updateProjectionMatrix(); renderer.setSize(w, h); }
+          }
+        });
+        ro.observe(elCanvasWrap);
+
+        const projVec = new THREE.Vector3();
+        let lastTime = performance.now();
+        let simElapsed = 0;
+        const item = PHENOMENA[id];
+
+        const tick = (now) => {
+          viewerCtx.rafId = requestAnimationFrame(tick);
+          const delta = Math.min(0.05, (now - lastTime) / 1000);
+          lastTime = now;
+          if (state.isPlaying) simElapsed += delta;
+          sceneHandle.update(simElapsed, delta, state.paramValue);
+          controls.autoRotate = state.autoRotate;
+          controls.autoRotateSpeed = 1.4;
+          controls.update();
+          renderer.render(scene, camera);
+
+          if (state.showLabels) {
+            const cw = elCanvasWrap.clientWidth; const ch = elCanvasWrap.clientHeight;
+            item.labels.forEach((lbl) => {
+              const el = elLabels.querySelector(`[data-lbl-id="${lbl.id}"]`);
+              if (!el) return;
+              projVec.set(lbl.position[0], lbl.position[1], lbl.position[2]);
+              projVec.project(camera);
+              const visible = projVec.z < 1 && projVec.z > -1;
+              el.style.opacity = visible ? '1' : '0';
+              if (visible) {
+                el.style.transform = `translate3d(${(projVec.x * 0.5 + 0.5) * cw}px, ${(-projVec.y * 0.5 + 0.5) * ch}px, 0) translate(-50%, -50%)`;
+              }
+            });
+          }
+        };
+
+        viewerCtx = { renderer, scene, camera, controls, textures, sceneHandle, ro, rafId: 0 };
+        viewerCtx.rafId = requestAnimationFrame(tick);
+      }
+
+      // ربط الأزرار الدائمة ولوحة المفاتيح
+      document.getElementById('btn-home').addEventListener('click', () => {
+        if (state.activePhenomenon) closeViewer();
+        state.isBookOpen = false; renderHeader(); renderBook();
+      });
+      elBtnTopAction.addEventListener('click', () => {
+        soundFx.playBookOpen(); state.isBookOpen = !state.isBookOpen; renderHeader(); renderBook();
+      });
+      document.getElementById('btn-back-book').addEventListener('click', closeViewer);
+      document.getElementById('btn-play-pause').addEventListener('click', () => { state.isPlaying = !state.isPlaying; syncViewerUI(); });
+      document.getElementById('btn-auto-rotate').addEventListener('click', () => { state.autoRotate = !state.autoRotate; syncViewerUI(); });
+      document.getElementById('btn-reset-cam').addEventListener('click', () => {
+        if (!viewerCtx) return;
+        viewerCtx.camera.position.set(...viewerCtx.sceneHandle.cameraPosition);
+        viewerCtx.controls.target.set(...viewerCtx.sceneHandle.cameraTarget);
+        viewerCtx.controls.update();
+      });
+      document.getElementById('btn-toggle-labels').addEventListener('click', () => { state.showLabels = !state.showLabels; syncViewerUI(); });
+      document.getElementById('btn-toggle-sound').addEventListener('click', () => {
+        state.soundOn = !state.soundOn; soundFx.enabled = state.soundOn; syncViewerUI();
+      });
+      document.getElementById('btn-toggle-drawer').addEventListener('click', () => { state.showDrawer = !state.showDrawer; syncViewerUI(); });
+      elSlider.addEventListener('input', (e) => { state.paramValue = Number(e.target.value); syncViewerUI(); });
+
+      window.addEventListener('keydown', (e) => {
+        if (state.activePhenomenon) {
+          if (e.key === 'Escape') closeViewer();
+          return;
+        }
+        if (!state.isBookOpen) return;
+        if (e.key === 'ArrowLeft') triggerSpread(1);
+        else if (e.key === 'ArrowRight') triggerSpread(-1);
+      });
+
+      // تشغيل التطبيق
+      renderHeader();
+      renderBook();
+    </script>
+  </body>
+</html>
